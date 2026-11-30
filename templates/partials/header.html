@@ -1,0 +1,19 @@
+{% if user.is_authenticated %}
+<header class="app-header">
+  <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Buka menu">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <button class="icon-btn d-none d-lg-inline-flex" type="button" id="toggle-drawer" aria-controls="sidebar" aria-expanded="true" aria-label="Ciutkan atau tampilkan menu samping">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM8 4v12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+  </button>
+  <span class="spacer"></span>
+  <div class="dropdown">
+    <button class="profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu profil {{ user.full_name|default:user.username }}">
+      <span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span><span class="d-none d-md-inline">{{ user.full_name|default:user.username }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><form method="post" action="{% url 'accounts:session-logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">Keluar</button></form></li>
+    </ul>
+  </div>
+</header>
+{% endif %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Kelola Pengguna{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Kelola Pengguna</h1><span class="ref-badge">FR-03 · UC-02</span></div>
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  <form method="get" class="d-flex gap-2 align-items-center">
+    <label for="f-role" class="visually-hidden">Filter role</label>
+    <select id="f-role" name="role" class="form-select" style="width:auto" onchange="this.form.submit()">
+      <option value="">Semua role</option>
+      <option value="GURU" {% if role == "GURU" %}selected{% endif %}>Guru</option>
+      <option value="SISWA" {% if role == "SISWA" %}selected{% endif %}>Siswa</option>
+    </select>
+  </form>
+  <a class="btn btn-primary" href="{% url 'accounts:user-create' %}">Tambah akun</a>
+</div>
+<div class="card">
+  <div class="card-header">Akun guru dan siswa</div>
+  {% if users %}
+  <div class="table-responsive tabel-panjang"><table class="table align-middle mb-0">
+    <caption class="visually-hidden">Daftar akun pengguna</caption>
+    <thead><tr><th scope="col">Username</th><th scope="col">Nama</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td><td>{{ u.full_name }}</td>
+        <td><span class="badge-status {% if u.role == 'GURU' %}badge-info{% else %}badge-neutral{% endif %}">{{ u.role }}</span></td>
+        <td>{% if u.is_active %}<span class="badge-status badge-ok">Aktif</span>{% else %}<span class="badge-status badge-neutral">Nonaktif</span>{% endif %}</td>
+        <td class="d-flex flex-wrap gap-1">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user-edit' u.pk %}">Ubah</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user-reset' u.pk %}">Reset kata sandi</a>
+          <form method="post" action="{% url 'accounts:user-deactivate' u.pk %}">{% csrf_token %}
+            <input type="hidden" name="aktif" value="{% if u.is_active %}0{% else %}1{% endif %}">
+            <button class="btn btn-sm btn-outline-primary" type="submit">{% if u.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+  <div class="empty-state"><div class="title">Belum ada akun guru atau siswa</div><div>Tambahkan akun lewat tombol Tambah akun.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

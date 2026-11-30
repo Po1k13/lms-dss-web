@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Syarat Wajib Kompetisi{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Syarat Wajib: {{ c.name }}</h1><span class="ref-badge">FR-18 · UC-12</span></div>
+{% include "partials/tabs.html" %}
+<div class="card"><div class="card-body">
+<p class="text-muted">Siswa yang tidak memenuhi syarat wajib tidak masuk perhitungan skor. Data syarat yang kosong menandai siswa "perlu dilengkapi". Perubahan tidak mengubah run rekomendasi yang sudah selesai.</p>
+<form method="post" novalidate>{% csrf_token %}
+  <fieldset class="mb-4"><legend class="fs-6 fw-bold"><input class="form-check-input me-2" type="checkbox" name="use_GRADE_LEVEL" id="u-gl"{% if nilai.GRADE_LEVEL.use %} checked{% endif %}><label for="u-gl">Jenjang kelas</label></legend>
+    {% for j in jenjang %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="grade_levels" id="gl-{{ j }}" value="{{ j }}"{% if j in nilai.GRADE_LEVEL.levels %} checked{% endif %}><label class="form-check-label" for="gl-{{ j }}">{{ j }}</label></div>{% endfor %}
+    {% if galat.grade_levels %}<div class="text-danger small" role="alert">{{ galat.grade_levels }}</div>{% endif %}</fieldset>
+
+  <fieldset class="mb-4"><legend class="fs-6 fw-bold"><input class="form-check-input me-2" type="checkbox" name="use_MIN_SUBJECT_SCORE" id="u-ms"{% if nilai.MIN_SUBJECT_SCORE.use %} checked{% endif %}><label for="u-ms">Nilai akhir minimum mapel</label></legend>
+    <div class="row g-2"><div class="col-8"><label class="form-label" for="ms-ref">Mapel</label><select class="form-select" id="ms-ref" name="subject_MIN_SUBJECT_SCORE"><option value="">Pilih mapel</option>
+      {% for m in mapel %}<option value="{{ m.pk }}"{% if nilai.MIN_SUBJECT_SCORE.ref == m.pk|stringformat:"s" %} selected{% endif %}>{{ m.name }}</option>{% endfor %}</select></div>
+      <div class="col-4"><label class="form-label" for="ms-min">Minimum (0–100)</label><input class="form-control" id="ms-min" name="min_MIN_SUBJECT_SCORE" inputmode="decimal" value="{{ nilai.MIN_SUBJECT_SCORE.min }}"></div></div>
+    {% if galat.MIN_SUBJECT_SCORE %}<div class="text-danger small" role="alert">{{ galat.MIN_SUBJECT_SCORE }}</div>{% endif %}</fieldset>
+
+  <fieldset class="mb-4"><legend class="fs-6 fw-bold"><input class="form-check-input me-2" type="checkbox" name="use_MIN_COMPETENCY" id="u-mc"{% if nilai.MIN_COMPETENCY.use %} checked{% endif %}><label for="u-mc">Rubrik minimum kompetensi</label></legend>
+    <div class="row g-2"><div class="col-8"><label class="form-label" for="mc-ref">Kompetensi</label><select class="form-select" id="mc-ref" name="competency_MIN_COMPETENCY"><option value="">Pilih kompetensi</option>
+      {% for k in kompetensi %}<option value="{{ k.pk }}"{% if nilai.MIN_COMPETENCY.ref == k.pk|stringformat:"s" %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div>
+      <div class="col-4"><label class="form-label" for="mc-min">Minimum (rubrik 1–4)</label><input class="form-control" id="mc-min" name="min_MIN_COMPETENCY" inputmode="decimal" value="{{ nilai.MIN_COMPETENCY.min }}"></div></div>
+    {% if galat.MIN_COMPETENCY %}<div class="text-danger small" role="alert">{{ galat.MIN_COMPETENCY }}</div>{% endif %}</fieldset>
+
+  <fieldset class="mb-4"><legend class="fs-6 fw-bold"><input class="form-check-input me-2" type="checkbox" name="use_MIN_ACHIEVEMENT_LEVEL" id="u-ma"{% if nilai.MIN_ACHIEVEMENT_LEVEL.use %} checked{% endif %}><label for="u-ma">Tingkat minimum prestasi terverifikasi</label></legend>
+    <div class="row g-2"><div class="col-8"><label class="form-label" for="ma-ref">Bidang prestasi</label><select class="form-select" id="ma-ref" name="category_MIN_ACHIEVEMENT_LEVEL"><option value="">Pilih bidang</option>
+      {% for k in kategori %}<option value="{{ k.pk }}"{% if nilai.MIN_ACHIEVEMENT_LEVEL.ref == k.pk|stringformat:"s" %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div>
+      <div class="col-4"><label class="form-label" for="ma-min">Minimum (tingkat 1–5)</label><input class="form-control" id="ma-min" name="min_MIN_ACHIEVEMENT_LEVEL" inputmode="decimal" value="{{ nilai.MIN_ACHIEVEMENT_LEVEL.min }}"></div></div>
+    {% if galat.MIN_ACHIEVEMENT_LEVEL %}<div class="text-danger small" role="alert">{{ galat.MIN_ACHIEVEMENT_LEVEL }}</div>{% endif %}</fieldset>
+  <button class="btn btn-primary" type="submit">Simpan syarat</button>
+  <a class="btn btn-outline-primary ms-2" href="{% url 'competitions:criteria-edit' c.pk %}">Lanjut ke kriteria dan bobot</a>
+</form></div></div>
+{% endblock %}

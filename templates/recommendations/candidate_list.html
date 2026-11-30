@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Peringkat Kandidat{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Peringkat Kandidat</h1><span class="ref-badge">FR-24 · UC-14</span></div>
+{% include "partials/tabs.html" %}
+{% if baca_saja %}<div class="alert alert-info" role="note">Tampilan baca saja untuk Admin; validasi kandidat hanya oleh guru pembina.</div>{% endif %}
+{% if not c %}
+<div class="card"><div class="empty-state"><div class="title">Belum ada kompetisi</div><div>{% if baca_saja %}Admin belum membuat kompetisi.{% else %}Anda belum menjadi pembina kompetisi mana pun.{% endif %}</div></div></div>
+{% else %}
+<div class="card mb-3"><div class="card-body"><form method="get" class="row g-2 align-items-end">
+  <div class="col-12 col-lg-4"><label class="form-label" for="f-komp">Kompetisi</label><select class="form-select" id="f-komp" name="kompetisi">{% for k in semua %}<option value="{{ k.pk }}"{% if k.pk == c.pk %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div>
+  {% if run %}<input type="hidden" name="run" value="{{ run.pk }}">
+  <div class="col-6 col-lg-2"><label class="form-label" for="f-kelas">Kelas</label><select class="form-select" id="f-kelas" name="kelas"><option value="">Semua</option>{% for k in kelas_pilihan %}<option{% if f.kelas == k %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
+  <div class="col-3 col-lg-1"><label class="form-label" for="f-min">Skor min</label><input class="form-control" id="f-min" name="skor_min" inputmode="decimal" value="{{ f.skor_min }}" placeholder="0"></div>
+  <div class="col-3 col-lg-1"><label class="form-label" for="f-max">Skor maks</label><input class="form-control" id="f-max" name="skor_maks" inputmode="decimal" value="{{ f.skor_maks }}" placeholder="100"></div>
+  <div class="col-6 col-lg-2"><label class="form-label" for="f-val">Status validasi</label><select class="form-select" id="f-val" name="validasi"><option value="">Semua</option>
+    <option value="belum"{% if f.validasi == "belum" %} selected{% endif %}>Belum divalidasi</option><option value="SETUJUI"{% if f.validasi == "SETUJUI" %} selected{% endif %}>Disetujui</option><option value="TOLAK"{% if f.validasi == "TOLAK" %} selected{% endif %}>Ditolak</option><option value="TINJAU_ULANG"{% if f.validasi == "TINJAU_ULANG" %} selected{% endif %}>Tinjau ulang</option></select></div>
+  <div class="col-6 col-lg-2"><label class="form-label" for="f-st">Status syarat</label><select class="form-select" id="f-st" name="status"><option value="">Semua</option>{% for v, l in status_pilihan %}<option value="{{ v }}"{% if f.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="submit">Terapkan</button>{% if not baca_saja %}<a class="btn btn-primary" href="{% url 'recommendations:run-create' %}">Jalankan rekomendasi</a>{% endif %}</div>
+</form></div></div>
+{% if not run %}
+<div class="card"><div class="empty-state"><div class="title">Belum ada hasil rekomendasi</div><div>{% if baca_saja %}Guru pembina belum menjalankan rekomendasi untuk kompetisi ini.{% else %}Jalankan rekomendasi untuk kompetisi ini agar kandidat tampil.{% endif %}</div></div></div>
+{% else %}
+<div class="small text-muted mb-2">Run #{{ run.pk }} · {{ run.run_at|date:"d M Y H:i" }} · dijalankan {{ run.run_by.full_name }} · periode {{ run.academic_year }} · kuota {{ run.snapshot_params.quota }} · {{ belum_divalidasi }} dari kandidat berperingkat belum divalidasi</div>
+{% if f.kelas or f.skor_min or f.skor_maks or f.validasi or f.status %}<div class="filter-aktif" role="status"><strong>Filter aktif:</strong>{% if f.kelas %}<span class="badge-status badge-info">Kelas {{ f.kelas }}</span>{% endif %}{% if f.skor_min %}<span class="badge-status badge-info">Skor min {{ f.skor_min }}</span>{% endif %}{% if f.skor_maks %}<span class="badge-status badge-info">Skor maks {{ f.skor_maks }}</span>{% endif %}{% if f.validasi %}<span class="badge-status badge-info">Validasi: {% if f.validasi == "belum" %}Belum divalidasi{% elif f.validasi == "SETUJUI" %}Disetujui{% elif f.validasi == "TOLAK" %}Ditolak{% else %}Tinjau ulang{% endif %}</span>{% endif %}{% if f.status %}{% for v, l in status_pilihan %}{% if f.status == v %}<span class="badge-status badge-info">Syarat: {{ l }}</span>{% endif %}{% endfor %}{% endif %}<a href="?kompetisi={{ c.pk }}&amp;run={{ run.pk }}">Hapus filter</a></div>{% endif %}
+<div class="card"><div class="card-header">Peringkat kandidat · {{ c.name }}</div>
+  {% if baris %}
+  <ul class="nav nav-tabs px-3 pt-2 ctx-tabs" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link{% if berperingkat %} active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-peringkat" type="button" role="tab">Berperingkat ({{ berperingkat|length }})</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link{% if not berperingkat %} active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-tanpa" type="button" role="tab">Tidak diperingkat ({{ tanpa_peringkat|length }})</button></li>
+  </ul>
+  <div class="tab-content">
+   <div class="tab-pane{% if berperingkat %} show active{% endif %}" id="tab-peringkat" role="tabpanel">
+    {% if berperingkat %}<div class="table-responsive tabel-panjang"><table class="table table-hover align-middle mb-0"><caption class="visually-hidden">Tabel peringkat kandidat</caption>
+      <thead><tr><th scope="col" class="text-end">Peringkat</th><th scope="col">Siswa</th><th scope="col">Kelas</th><th scope="col" class="text-end">Skor kecocokan</th><th scope="col" class="text-end">Kelengkapan</th><th scope="col">Kuota</th><th scope="col">Validasi</th><th scope="col">Aksi</th></tr></thead>
+      <tbody>{% for b in berperingkat %}{% with r=b.r %}<tr{% if r.in_quota %} class="baris-kuota"{% endif %}>
+        <td class="text-end fw-bold">{{ r.rank }}</td><td>{{ r.student }}</td><td>{{ b.kelas }}</td>
+        <td class="text-end">{% if r.score is not None %}{{ r.score|floatformat:1 }}{% else %}–{% endif %}</td>
+        <td class="text-end">{% if r.completeness is not None %}{{ r.completeness|floatformat:"-1" }}%{% else %}–{% endif %}</td>
+        <td>{% if r.in_quota %}<span class="badge-status badge-info">Dalam kuota (saran)</span>{% else %}–{% endif %}</td>
+        <td>{% if b.keputusan %}{% if b.keputusan.decision == "SETUJUI" %}<span class="badge-status badge-ok">Disetujui</span>{% elif b.keputusan.decision == "TOLAK" %}<span class="badge-status badge-danger">Ditolak</span>{% else %}<span class="badge-status badge-warn">Tinjau ulang</span>{% endif %}{% else %}<span class="badge-status badge-neutral">Belum divalidasi</span>{% endif %}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'recommendations:candidate-detail' r.pk %}">Detail</a></td></tr>{% endwith %}{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state"><div class="title">Tidak ada kandidat berperingkat</div><div>Lihat tab Tidak diperingkat atau ubah filter.</div></div>{% endif %}
+   </div>
+   <div class="tab-pane{% if not berperingkat %} show active{% endif %}" id="tab-tanpa" role="tabpanel">
+    {% if tanpa_peringkat %}<div class="table-responsive tabel-panjang"><table class="table table-hover align-middle mb-0"><caption class="visually-hidden">Siswa yang tidak diperingkat</caption>
+      <thead><tr><th scope="col">Siswa</th><th scope="col">Kelas</th><th scope="col">Status</th><th scope="col">Keterangan</th><th scope="col">Aksi</th></tr></thead>
+      <tbody>{% for b in tanpa_peringkat %}{% with r=b.r %}<tr>
+        <td>{{ r.student }}</td><td>{{ b.kelas }}</td>
+        <td>{% if r.status == "TIDAK_MEMENUHI" %}<span class="badge-status badge-danger">TIDAK MEMENUHI</span>{% else %}<span class="badge-status badge-warn">{{ r.get_status_display }}</span>{% endif %}</td>
+        <td class="small">{% if r.failed_requirements %}{{ r.failed_requirements.0.label }}{% elif r.missing_data %}{{ r.missing_data.0.text }}{% else %}–{% endif %}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'recommendations:candidate-detail' r.pk %}">Detail</a></td></tr>{% endwith %}{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state"><div class="title">Semua kandidat yang tampil berperingkat</div></div>{% endif %}
+   </div>
+  </div>
+  {% else %}<div class="empty-state"><div class="title">Tidak ada kandidat yang cocok dengan filter</div><div>Ubah filter lalu terapkan lagi.</div></div>{% endif %}
+</div>
+<p class="small text-muted mt-2">Skor dan peringkat hanya untuk siswa yang memenuhi syarat dan berdata cukup (kelengkapan ≥ {{ run.snapshot_params.completeness_threshold }}%). "Dalam kuota" hanya saran, bukan keputusan.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

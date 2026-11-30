@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Kriteria dan Bobot Kompetisi{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Kriteria dan Bobot: {{ c.name }}</h1><span class="ref-badge">FR-19 · UC-12</span></div>
+{% include "partials/tabs.html" %}
+{% if dari_template %}<div class="alert alert-info" role="note">Isian awal berasal dari template bidang <strong>{{ c.category.name }}</strong>. Periksa lalu klik Simpan; template belum tersimpan.</div>{% endif %}
+<div class="card"><div class="card-body">
+<p class="text-muted">Skor SAW memakai skala tetap (C1 ÷ 100, C2 ÷ 4, C3 ÷ 5, C4 ÷ 5). Kompetisi boleh memakai subset kriteria; total bobot harus 100. <a href="?template=1">Pakai template bidang</a>.</p>
+{% if galat.umum %}<div class="alert alert-danger" role="alert">{{ galat.umum }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  <div class="table-responsive">
+  <table class="table align-middle" id="tb"><caption class="visually-hidden">Kriteria SAW dan bobot</caption>
+    <thead><tr><th scope="col">Pakai</th><th scope="col">Kriteria</th><th scope="col" style="width:8rem">Bobot (%)</th><th scope="col">Pemetaan terkait</th></tr></thead>
+    <tbody>{% for b in baris %}<tr>
+      <td><input class="form-check-input" type="checkbox" name="use_{{ b.kode }}" id="u-{{ b.kode }}"{% if b.use %} checked{% endif %} aria-label="Pakai {{ b.nama }}"></td>
+      <th scope="row" class="fw-normal"><label for="w-{{ b.kode }}">{{ b.nama }}</label></th>
+      <td><input class="form-control w" id="w-{{ b.kode }}" name="weight_{{ b.kode }}" inputmode="decimal" value="{{ b.weight }}"></td>
+      <td>{% if b.kode == "C1" %}<label class="form-label small" for="s-C1">Mapel terkait (nilai akhir dirata-ratakan)</label>
+        <select class="form-select" id="s-C1" name="subjects_C1" multiple size="4">{% for m in mapel %}<option value="{{ m.pk }}"{% if m.pk in b.subjects %} selected{% endif %}>{{ m.name }}</option>{% endfor %}</select>
+        {% elif b.kode == "C2" %}<label class="form-label small" for="s-C2">Kompetensi terkait (rubrik dirata-ratakan)</label>
+        <select class="form-select" id="s-C2" name="competencies_C2" multiple size="5">{% for k in kompetensi %}<option value="{{ k.pk }}"{% if k.pk in b.competencies %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select>
+        {% elif b.kode == "C3" %}<span class="text-muted small">Skor minat bidang kompetisi ({{ c.category.name }}), versi terbaru.</span>
+        {% else %}<span class="text-muted small">Tingkat tertinggi prestasi terverifikasi di bidang {{ c.category.name }}.</span>{% endif %}
+        </td></tr>
+      {% endfor %}</tbody>
+    <tfoot><tr><th scope="row" colspan="2">Total bobot</th><td colspan="2"><span id="total" class="fw-bold fs-5">0</span> % <span id="msg" role="status" aria-live="polite"></span></td></tr></tfoot>
+  </table>
+  </div>
+  {% for k, v in galat.items %}{% if k != "umum" %}<div class="text-danger small" role="alert">{{ v }}</div>{% endif %}{% endfor %}
+  <button class="btn btn-primary" type="submit">Simpan kriteria</button>
+  <a class="btn btn-outline-primary ms-2" href="{% url 'competitions:competition-edit' %}">Kembali ke daftar</a>
+</form></div></div>
+{% endblock %}
+{% block extra_js %}<script>
+  function hitung() { var s = 0; document.querySelectorAll("#tb tbody tr").forEach(function (tr) { var cb = tr.querySelector("input[type=checkbox]"), w = tr.querySelector(".w"); if (cb && cb.checked) { var v = parseFloat((w.value || "0").replace(",", ".")); if (!isNaN(v)) s += v; } });
+    var ok = Math.abs(s - 100) < 1e-9, t = document.getElementById("total"); t.textContent = s; t.style.color = ok ? "var(--c-ok)" : "var(--c-danger)";
+    document.getElementById("msg").innerHTML = ok ? '<span class="badge-status badge-ok">Total 100%</span>' : '<span class="badge-status badge-danger">Selisih ' + Math.abs(100 - s) + '%</span>'; }
+  document.querySelectorAll("#tb input").forEach(function (i) { i.addEventListener("input", hitung); i.addEventListener("change", hitung); }); hitung();
+</script>{% endblock %}

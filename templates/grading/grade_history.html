@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Perubahan Nilai{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Riwayat Perubahan Nilai</h1><span class="ref-badge">FR-11 · UC-06</span></div>
+{% include "partials/tabs.html" %}
+{% include "partials/pilih_penugasan.html" %}
+{% if ta %}
+<div class="card"><div class="card-header">Riwayat (tidak dapat diubah atau dihapus)</div>
+  {% if riwayat %}
+  <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Riwayat perubahan nilai</caption>
+    <thead><tr><th scope="col">Waktu</th><th scope="col">Keterangan</th><th scope="col">Lama</th><th scope="col">Baru</th><th scope="col">Penilai</th></tr></thead>
+    <tbody>{% for e in riwayat %}<tr><td>{{ e.created_at|date:"d M Y H:i" }}</td><td>{{ e.detail }}</td>
+      <td>{{ e.before.score|default:"–" }}</td><td>{{ e.after.score }}</td><td>{{ e.user.full_name|default:e.user.username }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><div class="title">Belum ada perubahan nilai</div><div>Riwayat muncul setelah nilai diinput.</div></div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

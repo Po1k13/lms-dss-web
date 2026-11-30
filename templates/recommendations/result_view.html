@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Rekomendasi Saya{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Rekomendasi Saya</h1><span class="ref-badge">FR-27 · UC-16</span></div>
+{% if not hasil %}
+<div class="card"><div class="empty-state"><div class="title">Hasil belum tersedia</div><div>Hasil rekomendasi muncul setelah guru pembina memvalidasi.</div></div></div>
+{% else %}
+{% for h in hasil %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div><div class="text-muted small">Kompetisi</div><div class="h5 mb-0">{{ h.kompetisi.name }}</div></div>
+    <div class="text-end"><div class="text-muted small">Status setelah divalidasi guru pembina</div>
+      {% if h.dipilih %}<span class="badge-status badge-ok fs-5">Dipilih</span>{% else %}<span class="badge-status badge-neutral fs-5">Belum dipilih</span>{% endif %}</div></div>
+  <div class="row g-4"><div class="col-12 col-xl-5">
+  <div class="row g-3"><div class="col-6"><div class="card stat-card"><div class="card-body"><div class="label">Skor kecocokan berdasarkan kriteria</div><div class="value">{% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}</div><div class="hint">bukan peluang menang</div></div></div></div>
+    <div class="col-6"><div class="card stat-card"><div class="card-body"><div class="label">Kelengkapan data</div><div class="value">{{ h.kelengkapan|floatformat:"-1" }}%</div><div class="hint">kriteria yang memiliki data</div></div></div></div></div>
+  </div><div class="col-12 col-xl-7">
+  <h2 class="h6">Alasan</h2><ul>{% for a in h.alasan %}<li>{{ a }}</li>{% endfor %}</ul>
+  <h2 class="h6">Saran pengembangan</h2>
+  {% if h.saran %}<ul>{% for s in h.saran %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<p class="text-muted">Tidak ada kriteria di bawah ambang. Pertahankan hasil belajar dan teruskan mengikuti kegiatan di bidang ini.</p>{% endif %}
+  <div class="alert alert-info mb-0" role="note">Hasil ini adalah alat bantu; keputusan akhir ada pada guru pembina. Peringkat dan data siswa lain tidak ditampilkan.</div>
+  </div></div>
+</div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

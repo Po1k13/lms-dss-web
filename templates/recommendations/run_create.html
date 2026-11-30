@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Jalankan Rekomendasi{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Jalankan Rekomendasi</h1><span class="ref-badge">FR-20 · UC-13</span></div>
+<div class="alert alert-info" role="note">Rekomendasi adalah <strong>SPK berbasis aturan dan pembobotan kriteria (SAW) yang dapat dijelaskan</strong>. Skor adalah skor kecocokan berdasarkan kriteria, bukan probabilitas menang, dan keputusan akhir tetap di tangan Anda.</div>
+<div class="card"><div class="card-header">Kompetisi yang Anda bina</div>
+  {% if daftar %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Kompetisi yang dibina</caption>
+    <thead><tr><th scope="col">Kompetisi</th><th scope="col">Bidang</th><th scope="col">Kuota</th><th scope="col">Run terakhir</th><th scope="col">Aksi</th></tr></thead>
+    <tbody>{% for b in daftar %}<tr><td>{{ b.c.name }}</td><td>{{ b.c.category.name }}</td><td>{{ b.c.quota }}</td>
+      <td>{% if b.run %}{{ b.run.run_at|date:"d M Y H:i" }} · {{ b.run.candidate_count }} siswa{% else %}<span class="text-muted">belum pernah</span>{% endif %}</td>
+      <td>{% if not baca_saja %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="kompetisi" value="{{ b.c.pk }}"><button class="btn btn-sm btn-primary" type="submit">Jalankan rekomendasi</button></form>{% endif %}
+        {% if b.run %}<a class="btn btn-sm btn-outline-primary" href="{% url 'recommendations:candidate-list' %}?kompetisi={{ b.c.pk }}">Lihat peringkat</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><div class="title">Anda belum menjadi pembina kompetisi</div><div>Minta Admin menetapkan Anda sebagai guru pembina untuk menjalankan rekomendasi.</div></div>{% endif %}
+</div>
+{% endblock %}

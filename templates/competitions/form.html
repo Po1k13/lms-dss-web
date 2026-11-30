@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if c %}Ubah Kompetisi{% else %}Kompetisi Baru{% endif %}{% endblock %}
+{% block content %}
+<div class="page-title"><h1>{% if c %}Data Kompetisi: {{ c.name }}{% else %}Kompetisi Baru{% endif %}</h1><span class="ref-badge">FR-17 · UC-12</span></div>
+{% include "partials/tabs.html" %}
+<div class="card"><div class="card-body">
+<form method="post" novalidate>{% csrf_token %}
+  <div class="mb-3"><label class="form-label" for="k-nama">Nama kompetisi</label>
+    <input class="form-control{% if galat.name %} is-invalid{% endif %}" id="k-nama" name="name" maxlength="200" value="{{ isian.name }}" required>
+    {% if galat.name %}<div class="invalid-feedback">{{ galat.name }}</div>{% endif %}</div>
+  <div class="mb-3"><label class="form-label" for="k-org">Penyelenggara</label>
+    <input class="form-control{% if galat.organizer %} is-invalid{% endif %}" id="k-org" name="organizer" maxlength="200" value="{{ isian.organizer }}" required>
+    {% if galat.organizer %}<div class="invalid-feedback">{{ galat.organizer }}</div>{% endif %}</div>
+  <div class="row">
+    <div class="col-12 col-md-5 mb-3"><label class="form-label" for="k-bid">Bidang</label>
+      <select class="form-select{% if galat.category %} is-invalid{% endif %}" id="k-bid" name="category"><option value="">Pilih bidang</option>
+        {% for k in kategori %}<option value="{{ k.pk }}"{% if isian.category == k.pk|stringformat:"s" %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select>
+      {% if galat.category %}<div class="invalid-feedback">{{ galat.category }}</div>{% endif %}</div>
+    <div class="col-6 col-md-4 mb-3"><label class="form-label" for="k-tk">Tingkat</label>
+      <select class="form-select{% if galat.level %} is-invalid{% endif %}" id="k-tk" name="level">
+        {% for v, label in tingkat %}<option value="{{ v }}"{% if isian.level == v|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      {% if galat.level %}<div class="invalid-feedback">{{ galat.level }}</div>{% endif %}</div>
+    <div class="col-6 col-md-3 mb-3"><label class="form-label" for="k-kuota">Kuota</label>
+      <input class="form-control{% if galat.quota %} is-invalid{% endif %}" id="k-kuota" name="quota" type="number" min="1" value="{{ isian.quota }}">
+      {% if galat.quota %}<div class="invalid-feedback">{{ galat.quota }}</div>{% endif %}</div>
+  </div>
+  <div class="row">
+    <div class="col-6 mb-3"><label class="form-label" for="k-d1">Pendaftaran mulai</label><input class="form-control{% if galat.registration_start %} is-invalid{% endif %}" id="k-d1" name="registration_start" type="date" value="{{ isian.registration_start }}">{% if galat.registration_start %}<div class="invalid-feedback">{{ galat.registration_start }}</div>{% endif %}</div>
+    <div class="col-6 mb-3"><label class="form-label" for="k-d2">Pendaftaran selesai</label><input class="form-control{% if galat.registration_end %} is-invalid{% endif %}" id="k-d2" name="registration_end" type="date" value="{{ isian.registration_end }}">{% if galat.registration_end %}<div class="invalid-feedback">{{ galat.registration_end }}</div>{% endif %}</div>
+    <div class="col-6 mb-3"><label class="form-label" for="k-d3">Pelaksanaan mulai</label><input class="form-control{% if galat.event_start %} is-invalid{% endif %}" id="k-d3" name="event_start" type="date" value="{{ isian.event_start }}">{% if galat.event_start %}<div class="invalid-feedback">{{ galat.event_start }}</div>{% endif %}</div>
+    <div class="col-6 mb-3"><label class="form-label" for="k-d4">Pelaksanaan selesai</label><input class="form-control{% if galat.event_end %} is-invalid{% endif %}" id="k-d4" name="event_end" type="date" value="{{ isian.event_end }}">{% if galat.event_end %}<div class="invalid-feedback">{{ galat.event_end }}</div>{% endif %}</div>
+  </div>
+  <div class="row">
+    <div class="col-12 col-md-6 mb-3"><label class="form-label" for="k-st">Status</label>
+      <select class="form-select{% if galat.status %} is-invalid{% endif %}" id="k-st" name="status">
+        {% for v, label in status_pilihan %}<option value="{{ v }}"{% if isian.status == v %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      {% if galat.status %}<div class="invalid-feedback">{{ galat.status }}</div>{% endif %}</div>
+    <div class="col-12 col-md-6 mb-3"><label class="form-label" for="k-pb">Guru pembina (tepat satu)</label>
+      <select class="form-select{% if galat.coach %} is-invalid{% endif %}" id="k-pb" name="coach" required aria-describedby="k-pb-hint"><option value="">— pilih guru pembina —</option>
+        {% for g in guru %}<option value="{{ g.pk }}"{% if isian.coach == g.pk|stringformat:"s" %} selected{% endif %}>{{ g.user.full_name }}</option>{% endfor %}</select>
+      {% if galat.coach %}<div class="invalid-feedback">{{ galat.coach }}</div>{% endif %}
+      <div class="form-text" id="k-pb-hint">Pembina menjalankan rekomendasi dan memvalidasi kandidat.</div></div>
+  </div>
+  <div class="mb-3"><label class="form-label" for="k-url">Tautan resmi (opsional)</label>
+    <input class="form-control{% if galat.url %} is-invalid{% endif %}" id="k-url" name="url" type="url" placeholder="https://" value="{{ isian.url }}">
+    {% if galat.url %}<div class="invalid-feedback">{{ galat.url }}</div>{% endif %}</div>
+  <button class="btn btn-primary" type="submit">Simpan kompetisi</button>
+  {% if c %}<a class="btn btn-outline-primary ms-2" href="{% url 'competitions:requirement-edit' c.pk %}">Lanjut ke syarat wajib</a>{% endif %}
+</form></div></div>
+{% endblock %}

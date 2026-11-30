@@ -1,0 +1,6 @@
+<div class="banner" aria-hidden="true"><i style="width:260px;height:260px;left:-80px;top:-90px"></i><i style="width:180px;height:180px;right:12%;top:40px"></i><i style="width:110px;height:110px;right:3%;top:-30px"></i></div>
+<div class="profil">
+  <div class="foto" aria-hidden="true">{{ user.inisial }}</div>
+  <div><h1>{{ user.full_name|default:user.username }}</h1><div class="sub">{{ user.get_role_display }} · {{ judul }}</div></div>
+  {% if aksi_url %}<div class="aksi"><a class="btn btn-primary" href="{{ aksi_url }}">{{ aksi }}</a></div>{% endif %}
+</div>

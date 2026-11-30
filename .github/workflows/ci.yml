@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lmsdss
+          POSTGRES_USER: lmsdss
+          POSTGRES_PASSWORD: lmsdss-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lmsdss -d lmsdss"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://lmsdss:lmsdss-ci@localhost:5432/lmsdss
+      SECRET_KEY: kunci-ci-saja
+      DEMO_PASSWORD: Demo-CI-2026!
+      DEMO_MODE: "True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff (lint dan format)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Pytest dengan cakupan (NFR-09)
+        run: pytest --cov --cov-report=term-missing
+      - name: trace_check
+        run: python tools/trace_check.py
+
+  # Menjalankan skrip start hosting (gunicorn, Linux) seperti di Render, lalu memanggil halaman masuk.
+  online:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lmsdss
+          POSTGRES_USER: lmsdss
+          POSTGRES_PASSWORD: lmsdss-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lmsdss -d lmsdss"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://lmsdss:lmsdss-ci@localhost:5432/lmsdss
+      SECRET_KEY: kunci-ci-saja-untuk-uji-start-online
+      DEMO_PASSWORD: Sandi-Uji-Online-CI-77
+      RENDER_EXTERNAL_HOSTNAME: demo.onrender.com
+      PORT: "10000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Skrip pasang PythonAnywhere (tanpa akun, SQLite)
+        env:
+          DATABASE_URL: ""
+          RENDER_EXTERNAL_HOSTNAME: ""
+          DEMO_PASSWORD: ""
+          SECRET_KEY: ""
+        run: |
+          unset DATABASE_URL RENDER_EXTERNAL_HOSTNAME DEMO_PASSWORD SECRET_KEY
+          git clone -q . "$RUNNER_TEMP/salinan" && cd "$RUNNER_TEMP/salinan"
+          python -c "from pathlib import Path; from tools import pasang_pythonanywhere as p; Path('.env').write_text(p.isi_env('contoh.pythonanywhere.com', 'Sandi-Uji-Panjang-91', p.ROOT))"
+          python tools/pasang_pythonanywhere.py
+          python -c "from tools import pasang_pythonanywhere as p; open('wsgi_uji.py', 'w').write(p.isi_wsgi(p.ROOT))"
+          .venv/bin/python tools/uji_wsgi.py wsgi_uji.py contoh.pythonanywhere.com
+      - run: python manage.py collectstatic --noinput
+      - name: Start online dan panggil halaman masuk
+        run: |
+          sh scripts/start_online.sh > server.log 2>&1 &
+          kepala=(-H "Host: demo.onrender.com" -H "X-Forwarded-Proto: https")
+          curl --fail --silent --show-error --retry 60 --retry-delay 3 --retry-connrefused \
+            "${kepala[@]}" http://127.0.0.1:10000/akun/masuk/ -o masuk.html || { cat server.log; exit 1; }
+          grep -q "Kata sandi diberikan oleh tim" masuk.html
+          gaya=$(grep -o '/static/css/app[^"]*' masuk.html | head -1)
+          curl --fail --silent --show-error "${kepala[@]}" "http://127.0.0.1:10000$gaya" -o /dev/null
+

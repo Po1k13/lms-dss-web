@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Daftar Kompetisi{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Daftar Kompetisi</h1><span class="ref-badge">FR-17 · UC-12</span></div>
+{% include "partials/tabs.html" %}
+<div class="card"><div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><span>Daftar kompetisi</span><a class="btn btn-sm btn-primary" href="{% url 'competitions:competition-create' %}">Tambah kompetisi</a></div>
+  {% if daftar %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Daftar kompetisi</caption>
+    <thead><tr><th scope="col">Kompetisi</th><th scope="col">Bidang</th><th scope="col">Tingkat</th><th scope="col">Guru pembina</th><th scope="col">Kuota</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+    <tbody>{% for c in daftar %}<tr><td>{{ c.name }}</td><td>{{ c.category.name }}</td><td>{{ c.level }}</td><td>{{ c.coach.user.full_name }}</td><td>{{ c.quota }}</td>
+      <td>{% if c.status == "DIBUKA" %}<span class="badge-status badge-ok">Dibuka</span>{% elif c.status == "DIRENCANAKAN" %}<span class="badge-status badge-neutral">Direncanakan</span>{% else %}<span class="badge-status badge-warn">{{ c.get_status_display }}</span>{% endif %}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'competitions:competition-edit' c.pk %}">Ubah</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'competitions:requirement-edit' c.pk %}">Syarat</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'competitions:criteria-edit' c.pk %}">Bobot</a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><div class="title">Belum ada kompetisi</div><div>Tambahkan kompetisi lalu atur syarat dan bobot.</div></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Input Nilai{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Input Nilai</h1><span class="ref-badge">FR-09, FR-10 · UC-06</span></div>
+{% include "partials/tabs.html" %}
+{% include "partials/pilih_penugasan.html" %}
+{% if ta %}
+  {% if komponen %}
+  <div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}<input type="hidden" name="ta" value="{{ ta.pk }}">
+      <div class="table-responsive tabel-panjang"><table class="table align-middle"><caption class="visually-hidden">Input nilai per komponen dan nilai akhir</caption>
+        <thead><tr><th scope="col">Siswa</th>{% for c in komponen %}<th scope="col">{{ c.name }} ({{ c.weight|floatformat:"-2" }}%)</th>{% endfor %}<th scope="col" class="text-end">Nilai akhir</th></tr></thead>
+        <tbody>{% for b in baris %}
+          <tr><td>{{ b.siswa }}</td>
+          {% for s in b.sel %}<td><label class="visually-hidden" for="{{ s.nama }}">{{ s.c.name }} {{ b.siswa }}</label>
+            <input id="{{ s.nama }}" name="{{ s.nama }}" class="form-control form-control-sm {% if s.galat %}is-invalid{% endif %}" inputmode="decimal" value="{{ s.nilai }}" style="width:6rem">
+            {% if s.galat %}<div class="invalid-feedback d-block">{{ s.galat }}</div>{% endif %}</td>{% endfor %}
+          <td class="text-end">{% if b.akhir.complete %}<strong>{{ b.akhir.label }}</strong>{% else %}<span class="badge-status badge-warn">Belum lengkap</span>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="{{ komponen|length|add:2 }}" class="text-muted">Belum ada siswa di kelas ini.</td></tr>{% endfor %}</tbody></table></div>
+      <button class="btn btn-primary" type="submit">Simpan nilai</button>
+      <p class="form-text mt-2 mb-0">Komponen kosong membuat nilai akhir berstatus "belum lengkap" (bukan nol). Nilai di luar 0–100 ditolak. Perubahan nilai tercatat di riwayat.</p>
+    </form></div></div>
+  {% else %}
+  <div class="card"><div class="empty-state"><div class="title">Belum ada komponen penilaian</div><div>Atur komponen dan bobot pada tab <a href="{% url 'grading:component-edit' %}?ta={{ ta.pk }}">Komponen dan bobot</a> terlebih dahulu.</div></div></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

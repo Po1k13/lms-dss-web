@@ -1,0 +1,42 @@
+{% extends "base_auth.html" %}
+{% block title %}Masuk{% endblock %}
+{% block bingkai %}
+<main id="konten" class="login-wrap">
+  <div class="login-kiri">
+    <svg width="260" height="190" viewBox="0 0 260 190" aria-hidden="true"><rect x="20" y="120" width="60" height="50" rx="4" fill="#F7941D"/><rect x="100" y="80" width="60" height="90" rx="4" fill="#0A8F6C"/><rect x="180" y="100" width="60" height="70" rx="4" fill="#8B5CF6"/><circle cx="130" cy="42" r="26" fill="#FFD43B"/><path d="M118 42l9 9 16-18" stroke="#1D3B53" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="10" y="170" width="240" height="6" rx="3" fill="#fff"/></svg>
+    <h2>Kandidat lomba, beserta alasannya</h2>
+    <p>Sistem mengusulkan, guru pembina yang memutuskan. Nilai, kompetensi, minat, dan prestasi siswa ada di satu tempat.</p>
+  </div>
+  <div class="login-kanan"><div style="width:100%;max-width:23rem">
+<div class="text-center mb-4">
+  <span class="brand-mark mx-auto mb-2" style="width:3rem;height:3rem;font-size:1.4rem">L</span>
+  <h1 class="h3 fw-bold mb-1">Masuk ke LMS-DSS</h1>
+  <div class="text-muted">Data akademik dan rekomendasi kandidat kompetisi</div>
+</div>
+<div class="card"><div class="card-body p-4">
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+    <div class="mb-3"><label class="form-label" for="{{ form.password.id_for_label }}">Kata sandi</label>{{ form.password }}</div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary w-100" type="submit">Masuk</button>
+  </form>
+  <p class="form-text mt-3 mb-0">Akun demo: <code>admin_demo</code>, <code>guru_demo</code>, <code>siswa_demo</code>. {% if ONLINE %}Kata sandi diberikan oleh tim pengembang.{% else %}Kata sandi ada di berkas <code>.env</code> (salinan <code>.env.example</code>), baris <code>DEMO_PASSWORD</code>. Buka aplikasi lewat <code>http://localhost:8000</code>.{% endif %}</p>
+</div></div>
+<p class="sample-note text-center mt-3">Lupa kata sandi? Hubungi Admin untuk mereset.</p>
+  </div></div>
+</main>
+<script>
+  // Tekan ganda tombol Masuk mengirim form dua kali; kiriman kedua ditolak CSRF (403).
+  (function () {
+    var form = document.querySelector("form"), tombol = form.querySelector("button[type=submit]"), terkirim = false;
+    form.addEventListener("submit", function (e) {
+      if (terkirim) { e.preventDefault(); return; }
+      terkirim = true; tombol.disabled = true; tombol.textContent = "Sedang masuk…";
+    });
+    // Kembali lewat tombol Back: tombol aktif lagi.
+    window.addEventListener("pageshow", function () { terkirim = false; tombol.disabled = false; tombol.textContent = "Masuk"; });
+  })();
+</script>
+{% endblock %}

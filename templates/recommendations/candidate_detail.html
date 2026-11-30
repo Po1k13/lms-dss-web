@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Detail Kandidat{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Detail Kandidat: {{ rec.student }}</h1><span class="ref-badge">FR-23, FR-24 · UC-14</span></div>
+{% include "partials/tabs.html" %}
+<p class="small text-muted">{{ c.name }} · Run #{{ run.pk }} · {{ run.run_at|date:"d M Y H:i" }}</p>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Skor kecocokan berdasarkan kriteria</div><div class="value">{% if rec.score is not None %}{{ rec.score|floatformat:1 }}{% else %}–{% endif %}</div><div class="hint">bukan probabilitas menang</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Peringkat</div><div class="value">{{ rec.rank|default:"–" }}</div><div class="hint">{% if rec.in_quota %}<span class="badge-status badge-info">Dalam kuota (saran)</span>{% else %}tidak dalam kuota{% endif %}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Kelengkapan data</div><div class="value">{% if rec.completeness is not None %}{{ rec.completeness|floatformat:"-1" }}%{% else %}–{% endif %}</div><div class="hint">ambang minimum {{ ambang_kelengkapan }}%</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Status</div><div class="value fs-5 pt-1">{% if rec.status == "MEMENUHI" %}<span class="badge-status badge-ok">MEMENUHI</span>{% elif rec.status == "TIDAK_MEMENUHI" %}<span class="badge-status badge-danger">TIDAK MEMENUHI</span>{% else %}<span class="badge-status badge-warn">{{ rec.get_status_display }}</span>{% endif %}</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+ <div class="col-12 col-xl-7">
+  <div class="card mb-3"><div class="card-header">Faktor pendukung</div>
+    {% if rec.supporting_factors %}<div class="card-body"><ul class="alasan-list">{% for f in rec.supporting_factors %}<li><strong>{{ f.name }}</strong> {% if forloop.first %}menyumbang paling besar{% else %}menyumbang terbesar kedua{% endif %} (kontribusi {{ f.contribution|floatformat:2 }} poin).</li>{% endfor %}{% if rec.status == "MEMENUHI" %}<li>Semua syarat wajib terpenuhi.</li>{% endif %}</ul></div>
+    {% else %}<div class="card-body text-muted">Tidak tersedia (siswa tidak berskor).</div>{% endif %}</div>
+  {% if rec.failed_requirements %}<div class="card mb-3"><div class="card-header">Syarat yang gagal</div><ul class="todo-list">{% for f in rec.failed_requirements %}<li class="todo-item"><span>{{ f.label }}</span><strong>{{ f.actual|default:"–" }} (perlu {{ f.required }})</strong></li>{% endfor %}</ul></div>{% endif %}
+  {% if rec.missing_data %}<div class="card mb-3"><div class="card-header">Data yang belum ada</div><ul class="todo-list">{% for m in rec.missing_data %}<li class="todo-item"><span>{{ m.text }}</span></li>{% endfor %}</ul></div>{% endif %}
+  <div class="card"><div class="card-header">Saran pengembangan</div>
+    {% if rec.suggestions %}<ul class="todo-list">{% for s in rec.suggestions %}<li class="todo-item"><span>{{ s.text }}</span></li>{% endfor %}</ul>
+    {% elif rec.score is not None %}<div class="card-body text-muted">Tidak ada kriteria di bawah ambang saran.</div>
+    {% else %}<div class="card-body text-muted">Tidak tersedia (siswa tidak berskor).</div>{% endif %}</div>
+ </div>
+ <div class="col-12 col-xl-5">
+  <div class="card"><div class="card-header">Validasi guru pembina</div><div class="card-body">
+    {% with sekarang=riwayat.first %}
+    <p class="mb-2">Status validasi saat ini: {% if sekarang %}{% if sekarang.decision == "SETUJUI" %}<span class="badge-status badge-ok">Disetujui</span>{% elif sekarang.decision == "TOLAK" %}<span class="badge-status badge-danger">Ditolak</span>{% else %}<span class="badge-status badge-warn">Tinjau ulang</span>{% endif %}{% else %}<span class="badge-status badge-neutral">Belum divalidasi</span>{% endif %}</p>{% endwith %}
+    <p class="text-muted small">Tidak ada keputusan otomatis; skor hanya alat bantu.</p>
+    {% if bisa_validasi %}
+    <form method="post" action="{% url 'recommendations:review-create' rec.pk %}">{% csrf_token %}
+      <div class="mb-2"><label class="form-label" for="v-keputusan">Keputusan</label><select class="form-select" id="v-keputusan" name="keputusan"><option value="SETUJUI">Setujui</option><option value="TOLAK">Tolak</option><option value="TINJAU_ULANG">Tinjau ulang</option></select></div>
+      <div class="mb-3"><label class="form-label" for="v-alasan">Alasan (wajib untuk tolak dan tinjau ulang)</label><textarea class="form-control" id="v-alasan" name="alasan" maxlength="500" rows="3"></textarea></div>
+      <button class="btn btn-primary w-100" type="submit">Simpan keputusan</button>
+    </form>
+    {% elif baca_saja %}<p class="text-muted small mb-0">Tampilan baca saja untuk Admin; validasi hanya oleh guru pembina.</p>
+    {% elif rec.rank is None %}<p class="text-muted small mb-0">Kandidat tanpa peringkat tidak divalidasi.</p>{% endif %}
+  </div>
+  {% if riwayat %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Riwayat keputusan validasi</caption>
+    <thead><tr><th scope="col">Waktu</th><th scope="col">Keputusan</th><th scope="col">Alasan</th><th scope="col">Oleh</th></tr></thead>
+    <tbody>{% for k in riwayat %}<tr><td>{{ k.reviewed_at|date:"d M Y H:i" }}</td><td>{{ k.get_decision_display }}</td><td>{{ k.reason|default:"–" }}</td><td>{{ k.reviewed_by.full_name }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body pt-2"><small class="text-muted">Riwayat keputusan tersimpan permanen; perubahan keputusan menambah entri baru.</small></div>{% endif %}
+  </div>
+ </div>
+</div>
+
+<div class="card mb-3"><div class="card-header">Status syarat wajib</div>
+  {% if syarat %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Status syarat wajib</caption>
+    <thead><tr><th scope="col">Syarat</th><th scope="col">Hasil</th><th scope="col">Keterangan</th></tr></thead>
+    <tbody>{% for s in syarat %}<tr><td>{{ s.label }}</td><td>{% if s.keadaan == "ok" %}<span class="badge-status badge-ok">Terpenuhi</span>{% elif s.keadaan == "gagal" %}<span class="badge-status badge-danger">Tidak terpenuhi</span>{% else %}<span class="badge-status badge-warn">Data belum ada</span>{% endif %}</td><td>{% if s.keadaan == "ok" %}Sesuai syarat{% elif s.keadaan == "gagal" %}Nilai siswa: {{ s.aktual|default:"–" }}{% else %}Data siswa belum ada{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="card-body text-muted">Kompetisi ini tidak memiliki syarat wajib.</div>{% endif %}</div>
+
+{% if rincian %}
+<details class="card" id="cara-hitung"><summary>Lihat cara skor dihitung (kontribusi tiap kriteria)</summary>
+  {% if grafik.labels %}<div class="card-body"><div class="chart-box" style="height:230px"><canvas id="kontribusi" role="img" aria-label="Grafik batang kontribusi tiap kriteria terhadap skor"></canvas></div></div>{% endif %}
+  <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Rincian perhitungan skor</caption>
+    <thead><tr><th scope="col">Kriteria</th><th scope="col">Nama</th><th scope="col" class="text-end">Bobot</th><th scope="col" class="text-end">Nilai mentah</th><th scope="col" class="text-end">Skala</th><th scope="col" class="text-end">r</th><th scope="col" class="text-end">w × r</th></tr></thead>
+    <tbody>{% for b in rincian %}<tr><td>{{ b.d.criterion_code }}</td><td>{{ b.nama }}</td><td class="text-end">{{ b.d.weight|floatformat:"-2" }}</td>
+      {% if b.d.is_missing %}<td colspan="4" class="text-end"><span class="badge-status badge-warn">data belum ada</span></td>
+      {% else %}<td class="text-end">{{ b.d.raw_value|floatformat:"-2" }}</td><td class="text-end">{{ b.skala }}</td><td class="text-end">{{ b.d.normalized|floatformat:3 }}</td><td class="text-end">{{ b.d.contribution|floatformat:2 }}</td>{% endif %}</tr>
+      {% if b.d.note %}<tr><td></td><td colspan="6" class="small text-muted">{{ b.d.note }}</td></tr>{% endif %}{% endfor %}
+      <tr><td></td><th scope="row">Total (kriteria berdata)</th><td colspan="4"></td><td class="text-end fw-bold">{{ total_kontribusi|floatformat:2 }}</td></tr></tbody></table></div>
+  <div class="card-body pt-2"><small class="text-muted">r = nilai mentah dibagi skala tetap; w × r = sumbangan kriteria terhadap skor.</small></div>
+</details>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{% if grafik.labels %}{{ grafik|json_script:"grafik-data" }}
+<script>
+  var g = JSON.parse(document.getElementById("grafik-data").textContent);
+  var dibuat = false;
+  document.getElementById("cara-hitung").addEventListener("toggle", function () {
+    if (!this.open || dibuat) return;
+    dibuat = true;
+    new Chart(document.getElementById("kontribusi"), { type: "bar", data: { labels: g.labels, datasets: [
+      { label: "Kontribusi (w × r)", data: g.kontribusi, backgroundColor: LMS.colors.blue, borderRadius: 3 },
+      { label: "Maksimum (bobot)", data: g.maks, backgroundColor: "#D1D5DB", borderRadius: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } });
+  });
+</script>{% endif %}{% endblock %}

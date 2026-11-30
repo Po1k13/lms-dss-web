@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Selamat datang, {{ user.full_name|default:user.username }}</h1></div>
+<div class="card"><div class="card-body">
+  <p class="mb-2">Kerangka aplikasi LMS-DSS berjalan. Anda masuk sebagai <strong>{{ user.get_role_display }}</strong>.</p>
+  <p class="text-muted mb-0">Pilih menu di samping. Butir bertanda "Segera" belum tersedia.</p>
+</div></div>
+{% endblock %}

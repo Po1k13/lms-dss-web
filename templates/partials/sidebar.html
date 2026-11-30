@@ -1,0 +1,20 @@
+{% if user.is_authenticated %}
+<nav class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Navigasi utama">
+  <div class="offcanvas-header d-lg-none"><span class="fw-bold text-white">Menu</span><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Tutup menu"></button></div>
+  <div class="offcanvas-body d-block p-0">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">L</span><span>LMS-DSS</span></a>
+    <span class="role-chip">{{ user.get_role_display }}</span>
+    <ul class="side-nav">
+      {% for g in menu_groups %}
+        {% if g.title %}<li class="group" aria-hidden="true">{{ g.title }}</li>{% endif %}
+        {% for it in g.items %}
+          <li>
+            {% if it.url %}<a href="{{ it.url }}"{% if it.active %} class="active" aria-current="page"{% endif %}><span>{{ it.label }}</span>{% if it.tag %}<span class="tag">{{ it.tag }}</span>{% endif %}</a>
+            {% else %}<a href="#" aria-disabled="true" tabindex="-1" style="opacity:.6;cursor:default"><span>{{ it.label }}</span><span class="tag">Segera</span></a>{% endif %}
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
+{% endif %}

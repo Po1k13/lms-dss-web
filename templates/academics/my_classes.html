@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kelas Saya{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Kelas Saya</h1><span class="ref-badge">FR-07 (baca) · UC-04</span></div>
+<div class="card">
+  <div class="card-header">Kelas dan mata pelajaran yang diampu (periode aktif)</div>
+  {% if penugasan %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <caption class="visually-hidden">Daftar kelas yang diampu</caption>
+    <thead><tr><th scope="col">Kelas</th><th scope="col">Mapel</th><th scope="col">Jenjang</th></tr></thead>
+    <tbody>{% for g in penugasan %}<tr><td>{{ g.school_class }}</td><td>{{ g.subject }}</td><td>{{ g.school_class.grade_level }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><div class="title">Belum ada kelas yang diampu</div><div>Hubungi Admin untuk penugasan guru pengampu.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

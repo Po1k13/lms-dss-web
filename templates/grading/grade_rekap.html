@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Rekap Nilai Akhir{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Rekap Nilai Akhir</h1><span class="ref-badge">FR-10 · UC-06</span></div>
+{% include "partials/tabs.html" %}
+{% include "partials/pilih_penugasan.html" %}
+{% if ta %}
+<div class="card"><div class="card-header">{{ ta.subject }} · {{ ta.school_class }}</div>
+  <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Rekap nilai akhir siswa</caption>
+    <thead><tr><th scope="col">Siswa</th><th scope="col" class="text-end">Nilai akhir</th><th scope="col">Keterangan</th></tr></thead>
+    <tbody>{% for s, n in rekap %}<tr><td>{{ s }}</td>
+      <td class="text-end">{% if n.complete %}<strong>{{ n.label }}</strong>{% else %}<span class="badge-status badge-warn">Belum lengkap</span>{% endif %}</td>
+      <td class="text-muted small">{% if not n.complete %}belum ada: {{ n.missing|join:", " }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-muted">Belum ada siswa.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-body pt-2"><small class="text-muted">Nilai akhir = Σ (nilai × bobot) / 100; dihitung saat dibutuhkan dan tidak disimpan.</small></div>
+</div>
+{% endif %}
+{% endblock %}

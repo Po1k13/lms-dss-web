@@ -1,0 +1,3 @@
+{% if tabs %}<nav aria-label="Bagian halaman"><ul class="nav nav-tabs ctx-tabs mb-3">
+{% for t in tabs %}<li class="nav-item"><a class="nav-link{% if t.active %} active" aria-current="page{% endif %}" href="{{ t.url }}">{{ t.label }}</a></li>{% endfor %}
+</ul></nav>{% endif %}

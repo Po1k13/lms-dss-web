@@ -1,0 +1,4 @@
+<div class="card"><div class="card-header">Perlu tindakan</div>
+  {% if items %}<ul class="todo-list">{% for t in items %}<li class="todo-item"><div><div class="fw-semibold">{{ t.teks }}</div><div class="small text-muted">{{ t.detail }}</div></div><a class="btn btn-sm btn-outline-primary" href="{{ t.url }}">{{ t.aksi }}</a></li>{% endfor %}</ul>
+  {% else %}<div class="empty-state ringkas"><div class="title">Tidak ada yang perlu ditindaklanjuti</div><div>Semua pekerjaan Anda sudah terpantau.</div></div>{% endif %}
+</div>

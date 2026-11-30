@@ -1,0 +1,28 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", "staticfiles", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+python_files = ["test_*.py"]
+addopts = "-ra"
+filterwarnings = ["ignore:No directory at:UserWarning"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["accounts", "academics", "grading", "profiles", "competitions", "recommendations", "dashboard",
+          "notifications", "audit", "config", "tools"]
+omit = ["*/migrations/*", "*/tests/*", "config/wsgi.py", "config/asgi.py", "tools/bootstrap_local.py"]
+
+[tool.coverage.report]
+# NFR-09 (target awal): >= 70% keseluruhan; >= 90% untuk recommendations/engine.py (setelah paket 5.3)
+fail_under = 70
+show_missing = true

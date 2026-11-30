@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Data Akademik{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Data Akademik</h1><span class="ref-badge">FR-06, FR-07 · UC-04</span></div>
+<div class="row g-3">
+  <div class="col-12 col-xl-6"><div class="card h-100">
+    <div class="card-header">Tahun ajaran dan semester</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <caption class="visually-hidden">Daftar periode</caption>
+      <thead><tr><th scope="col">Periode</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+      <tbody>{% for p in periode %}
+        <tr><td>{{ p }}</td>
+          <td>{% if p.is_active %}<span class="badge-status badge-ok">Aktif</span>{% else %}<span class="badge-status badge-neutral">Nonaktif</span>{% endif %}</td>
+          <td><form method="post" action="{% url 'academics:year-activate' p.pk %}" class="d-inline">{% csrf_token %}
+            {% if p.is_active %}<input type="hidden" name="aksi" value="nonaktifkan"><button class="btn btn-sm btn-outline-primary">Nonaktifkan</button>
+            {% else %}<button class="btn btn-sm btn-outline-primary">Aktifkan</button>{% endif %}</form></td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">Belum ada periode.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body"><small class="text-muted d-block mb-2">Tepat satu periode aktif; mengaktifkan periode lain menonaktifkan yang sekarang.</small>
+      <form method="post" action="{% url 'academics:year-create' %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-6"><label class="form-label" for="{{ form_periode.year_label.id_for_label }}">Tahun ajaran</label>{{ form_periode.year_label }}</div>
+        <div class="col-4"><label class="form-label" for="{{ form_periode.semester.id_for_label }}">Semester</label>{{ form_periode.semester }}</div>
+        <div class="col-12"><button class="btn btn-primary">Tambah</button></div></form></div>
+  </div></div>
+
+  <div class="col-12 col-xl-6"><div class="card h-100">
+    <div class="card-header">Kelas</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <caption class="visually-hidden">Daftar kelas</caption>
+      <thead><tr><th scope="col">Kelas</th><th scope="col">Periode</th><th scope="col">Jenjang</th><th scope="col" class="text-end">Anggota</th></tr></thead>
+      <tbody>{% for k in kelas %}<tr><td>{{ k.name }}</td><td>{{ k.academic_year }}</td><td>{{ k.grade_level }}</td><td class="text-end">{{ k.n_anggota }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">Belum ada kelas.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body"><form method="post" action="{% url 'academics:class-create' %}" class="row g-2 align-items-end">{% csrf_token %}
+      <div class="col-12 col-md-4"><label class="form-label" for="{{ form_kelas.academic_year.id_for_label }}">Periode</label>{{ form_kelas.academic_year }}</div>
+      <div class="col-6 col-md-3"><label class="form-label" for="{{ form_kelas.name.id_for_label }}">Nama kelas</label>{{ form_kelas.name }}</div>
+      <div class="col-6 col-md-3"><label class="form-label" for="{{ form_kelas.grade_level.id_for_label }}">Jenjang</label>{{ form_kelas.grade_level }}</div>
+      <div class="col-12"><button class="btn btn-primary">Tambah</button></div></form></div>
+  </div></div>
+
+  <div class="col-12 col-xl-6"><div class="card h-100">
+    <div class="card-header">Mata pelajaran</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <caption class="visually-hidden">Daftar mata pelajaran</caption>
+      <thead><tr><th scope="col">Kode</th><th scope="col">Nama</th></tr></thead>
+      <tbody>{% for m in mapel %}<tr><td>{{ m.code }}</td><td>{{ m.name }}</td></tr>{% empty %}<tr><td colspan="2" class="text-muted">Belum ada mapel.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body"><form method="post" action="{% url 'academics:subject-create' %}" class="row g-2 align-items-end">{% csrf_token %}
+      <div class="col-4"><label class="form-label" for="{{ form_mapel.code.id_for_label }}">Kode</label>{{ form_mapel.code }}</div>
+      <div class="col-6"><label class="form-label" for="{{ form_mapel.name.id_for_label }}">Nama mapel</label>{{ form_mapel.name }}</div>
+      <div class="col-12"><button class="btn btn-primary">Tambah</button></div></form></div>
+  </div></div>
+
+  <div class="col-12 col-xl-6"><div class="card h-100">
+    <div class="card-header">Guru pengampu dan anggota kelas</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <caption class="visually-hidden">Penugasan guru pengampu</caption>
+      <thead><tr><th scope="col">Kelas</th><th scope="col">Mapel</th><th scope="col">Guru pengampu</th></tr></thead>
+      <tbody>{% for g in pengampu %}<tr><td>{{ g.school_class }}</td><td>{{ g.subject }}</td><td>{{ g.teacher }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Belum ada penugasan.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'academics:assignment-create' %}" class="row g-2 align-items-end mb-3">{% csrf_token %}
+        <div class="col-12 col-md-4"><label class="form-label" for="{{ form_pengampu.teacher.id_for_label }}">Guru pengampu</label>{{ form_pengampu.teacher }}</div>
+        <div class="col-6 col-md-3"><label class="form-label" for="{{ form_pengampu.subject.id_for_label }}">Mapel</label>{{ form_pengampu.subject }}</div>
+        <div class="col-6 col-md-3"><label class="form-label" for="{{ form_pengampu.school_class.id_for_label }}">Kelas</label>{{ form_pengampu.school_class }}</div>
+        <div class="col-12"><button class="btn btn-primary">Tugaskan</button></div></form>
+      <form method="post" action="{% url 'academics:member-add' %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-6 col-md-5"><label class="form-label" for="{{ form_anggota.school_class.id_for_label }}">Kelas</label>{{ form_anggota.school_class }}</div>
+        <div class="col-6 col-md-5"><label class="form-label" for="{{ form_anggota.student.id_for_label }}">Siswa</label>{{ form_anggota.student }}</div>
+        <div class="col-12"><button class="btn btn-primary">Tambah anggota</button></div></form>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

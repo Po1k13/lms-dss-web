@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Prestasi Saya{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Prestasi Saya</h1><span class="ref-badge">FR-15 · UC-10</span></div>
+<div class="row g-3">
+  <div class="col-12 col-xl-5"><div class="card"><div class="card-header">Ajukan prestasi</div><div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      <div class="mb-3"><label class="form-label" for="p-nama">Nama prestasi</label>
+        <input class="form-control{% if galat.name %} is-invalid{% endif %}" id="p-nama" name="name" maxlength="200" required value="{{ isian.name }}">
+        {% if galat.name %}<div class="invalid-feedback">{{ galat.name }}</div>{% endif %}</div>
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label" for="p-bid">Bidang</label>
+          <select class="form-select{% if galat.category %} is-invalid{% endif %}" id="p-bid" name="category"><option value="">Pilih bidang</option>
+            {% for k in kategori %}<option value="{{ k.pk }}"{% if isian.category == k.pk|stringformat:"s" %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select>
+          {% if galat.category %}<div class="invalid-feedback">{{ galat.category }}</div>{% endif %}</div>
+        <div class="col-6 col-md-3"><label class="form-label" for="p-tk">Tingkat</label>
+          <select class="form-select{% if galat.level %} is-invalid{% endif %}" id="p-tk" name="level">
+            {% for v, label in tingkat %}<option value="{{ v }}"{% if isian.level == v|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          {% if galat.level %}<div class="invalid-feedback">{{ galat.level }}</div>{% endif %}</div>
+        <div class="col-6 col-md-3"><label class="form-label" for="p-th">Tahun</label>
+          <input class="form-control{% if galat.year %} is-invalid{% endif %}" id="p-th" name="year" type="number" min="1990" max="2100" value="{{ isian.year|default:'' }}">
+          {% if galat.year %}<div class="invalid-feedback">{{ galat.year }}</div>{% endif %}</div>
+      </div>
+      <div class="mb-3 mt-2"><label class="form-label" for="p-rk">Peringkat / juara</label>
+        <input class="form-control{% if galat.rank %} is-invalid{% endif %}" id="p-rk" name="rank" maxlength="50" placeholder="mis. Juara 2" value="{{ isian.rank }}">
+        {% if galat.rank %}<div class="invalid-feedback">{{ galat.rank }}</div>{% endif %}</div>
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label" for="p-file">Bukti berkas</label>
+          <input class="form-control{% if galat.evidence_file %} is-invalid{% endif %}" id="p-file" name="evidence_file" type="file" accept=".pdf,.png,.jpg,.jpeg">
+          {% if galat.evidence_file %}<div class="invalid-feedback d-block">{{ galat.evidence_file }}</div>{% endif %}</div>
+        <div class="col-12 col-md-6"><label class="form-label" for="p-url">atau tautan bukti</label>
+          <input class="form-control{% if galat.evidence_url %} is-invalid{% endif %}" id="p-url" name="evidence_url" type="url" placeholder="https://" value="{{ isian.evidence_url }}">
+          {% if galat.evidence_url %}<div class="invalid-feedback">{{ galat.evidence_url }}</div>{% endif %}</div>
+      </div>
+      <div class="form-text mb-3">Isi berkas (PDF, PNG, JPG, maksimal 5 MB) atau tautan (minimal salah satu). Prestasi baru berstatus <strong>Menunggu</strong> verifikasi guru dan baru dihitung SPK setelah terverifikasi.</div>
+      <button class="btn btn-primary" type="submit">Ajukan prestasi</button>
+    </form></div></div></div>
+  <div class="col-12 col-xl-7"><div class="card"><div class="card-header">Prestasi saya</div>
+    {% if daftar %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Daftar prestasi saya</caption>
+      <thead><tr><th scope="col">Prestasi</th><th scope="col">Bidang</th><th scope="col">Tingkat</th><th scope="col">Tahun</th><th scope="col">Status</th></tr></thead>
+      <tbody>{% for a in daftar %}<tr><td>{{ a.name }}{% if a.rank %}<div class="small text-muted">{{ a.rank }}</div>{% endif %}</td><td>{{ a.category.name }}</td><td>{{ a.level }}</td><td>{{ a.year }}</td>
+        <td>{% if a.status == "TERVERIFIKASI" %}<span class="badge-status badge-ok">Terverifikasi</span>
+          {% elif a.status == "DITOLAK" %}<span class="badge-status badge-danger">Ditolak</span>{% if a.verification_note %}<div class="small text-muted">{{ a.verification_note }}</div>{% endif %}
+          {% else %}<span class="badge-status badge-warn">Menunggu</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state"><div class="title">Belum ada prestasi</div><div>Ajukan prestasi beserta bukti agar dapat diverifikasi guru.</div></div>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Penilaian Kompetensi{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Penilaian Kompetensi</h1><span class="ref-badge">FR-12 · UC-07</span></div>
+<form method="get" class="d-flex flex-wrap gap-3 align-items-end mb-3">
+  <div><label class="form-label" for="kelas">Kelas</label>
+    <select id="kelas" name="kelas" class="form-select" onchange="this.form.submit()"><option value="">— pilih kelas —</option>
+    {% for k in kelas_diampu %}<option value="{{ k.pk }}" {% if kelas and kelas.pk == k.pk %}selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div>
+  {% if kelas %}<div><label class="form-label" for="siswa">Siswa</label>
+    <select id="siswa" name="siswa" class="form-select" onchange="this.form.submit()"><option value="">— pilih siswa —</option>
+    {% for m in siswa_daftar %}<option value="{{ m.student.pk }}" {% if siswa and siswa.pk == m.student.pk %}selected{% endif %}>{{ m.student }}</option>{% endfor %}</select></div>{% endif %}
+</form>
+{% if not kelas_diampu %}<div class="card"><div class="empty-state"><div class="title">Belum ada kelas yang diampu</div><div>Hubungi Admin untuk penugasan guru pengampu.</div></div></div>{% endif %}
+{% if siswa %}
+<div class="card"><div class="card-body">
+  <form method="post">{% csrf_token %}<input type="hidden" name="siswa" value="{{ siswa.pk }}"><input type="hidden" name="kelas" value="{{ kelas.pk }}">
+    <div class="table-responsive"><table class="table align-middle"><caption class="visually-hidden">Penilaian rubrik 10 kompetensi</caption>
+      <thead><tr><th scope="col">Kompetensi</th><th scope="col">Rubrik (1–4)</th><th scope="col">Catatan</th></tr></thead>
+      <tbody>{% for k, sc in baris %}
+        <tr><th scope="row" class="fw-normal">{{ k.name }}</th>
+          <td><fieldset><legend class="visually-hidden">Rubrik {{ k.name }}</legend>
+            {% for n in "1234" %}<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="r_{{ k.pk }}" id="r{{ k.pk }}-{{ n }}" value="{{ n }}" {% if sc and sc.rubric|stringformat:"s" == n %}checked{% endif %}><label class="form-check-label" for="r{{ k.pk }}-{{ n }}">{{ n }}</label></div>{% endfor %}</fieldset></td>
+          <td><label class="visually-hidden" for="c{{ k.pk }}">Catatan {{ k.name }}</label><input class="form-control form-control-sm" id="c{{ k.pk }}" name="c_{{ k.pk }}" value="{{ sc.note }}" placeholder="Catatan (opsional)"></td></tr>
+      {% endfor %}</tbody></table></div>
+    <button class="btn btn-primary" type="submit">Simpan penilaian</button>
+    <p class="form-text mt-2 mb-0">Rubrik terbaru dipakai SPK; penilaian lama tetap tersimpan. Hanya siswa di kelas yang Anda ampu.</p>
+  </form></div></div>
+{% endif %}
+{% endblock %}

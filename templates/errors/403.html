@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Akses ditolak{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Akses Ditolak</h1><span class="ref-badge">FR-02</span></div>
+<div class="card"><div class="empty-state py-5">
+  <div class="display-6 fw-bold mb-2" style="color:var(--c-danger)">403</div>
+  <div class="title h5">Akses ditolak</div>
+  <p class="mb-3">Anda tidak memiliki hak untuk membuka halaman ini. Kejadian ini dicatat di audit log.</p>
+  {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'home' %}">Kembali ke beranda</a>{% else %}<a class="btn btn-primary" href="{% url 'accounts:session-login' %}">Masuk</a>{% endif %}
+</div></div>
+{% endblock %}

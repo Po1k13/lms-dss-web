@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Run{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Riwayat Run Rekomendasi</h1><span class="ref-badge">FR-26 · UC-15</span></div>
+{% include "partials/tabs.html" %}
+{% if not c %}
+<div class="card"><div class="empty-state"><div class="title">Belum ada kompetisi</div><div>Riwayat muncul setelah rekomendasi dijalankan.</div></div></div>
+{% else %}
+<form method="get" class="row g-2 align-items-end mb-3"><div class="col-12 col-lg-5"><label class="form-label" for="f-komp">Kompetisi</label><select class="form-select" id="f-komp" name="kompetisi">{% for k in semua %}<option value="{{ k.pk }}"{% if k.pk == c.pk %} selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div><div class="col-auto"><button class="btn btn-primary" type="submit">Tampilkan</button></div></form>
+<div class="card"><div class="card-header">Run untuk {{ c.name }}</div>
+  {% if daftar %}<div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Riwayat run</caption>
+    <thead><tr><th scope="col">Run</th><th scope="col">Waktu</th><th scope="col">Dijalankan oleh</th><th scope="col">Periode</th><th scope="col" class="text-end">Siswa</th><th scope="col" class="text-end">Memenuhi</th><th scope="col" class="text-end">Dalam kuota</th><th scope="col">Aksi</th></tr></thead>
+    <tbody>{% for b in daftar %}<tr><td>#{{ b.run.pk }}</td><td>{{ b.run.run_at|date:"d M Y H:i" }}</td><td>{{ b.run.run_by.full_name }}</td><td>{{ b.run.academic_year }}</td><td class="text-end">{{ b.run.candidate_count }}</td><td class="text-end">{{ b.memenuhi }}</td><td class="text-end">{{ b.kuota }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'recommendations:candidate-list' %}?kompetisi={{ c.pk }}&run={{ b.run.pk }}">Lihat hasil</a></td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body pt-2"><small class="text-muted">Run dan keputusan validasi tersimpan permanen dan tidak dapat diubah atau dihapus. Setiap run menyimpan salinan syarat dan bobot saat dijalankan.</small></div>
+  {% else %}<div class="empty-state"><div class="title">Belum ada run</div><div>Guru pembina belum menjalankan rekomendasi untuk kompetisi ini.</div></div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

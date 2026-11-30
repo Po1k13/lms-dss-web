@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Komponen dan Bobot Nilai{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Komponen dan Bobot Nilai</h1><span class="ref-badge">FR-08 · UC-05</span></div>
+{% include "partials/tabs.html" %}
+{% include "partials/pilih_penugasan.html" %}
+{% if ta %}
+<div class="card"><div class="card-body">
+  <form method="post">{% csrf_token %}<input type="hidden" name="ta" value="{{ ta.pk }}">
+    <table class="table align-middle" id="tb"><caption class="visually-hidden">Komponen penilaian dan bobot</caption>
+      <thead><tr><th scope="col">Komponen</th><th scope="col" style="width:9rem">Bobot (%)</th></tr></thead>
+      <tbody>{% for b in baris %}
+        <tr><td><label class="visually-hidden" for="nama{{ forloop.counter }}">Nama komponen {{ forloop.counter }}</label><input id="nama{{ forloop.counter }}" name="nama" class="form-control" value="{{ b.nama }}"></td>
+            <td><label class="visually-hidden" for="bobot{{ forloop.counter }}">Bobot komponen {{ forloop.counter }}</label><input id="bobot{{ forloop.counter }}" name="bobot" class="form-control w" inputmode="decimal" value="{{ b.bobot }}"></td></tr>
+      {% endfor %}</tbody>
+      <tfoot><tr><th scope="row">Total bobot</th><td><span id="total" class="fw-bold fs-5">0</span> % <span id="msg" role="status" aria-live="polite"></span></td></tr></tfoot>
+    </table>
+    <button class="btn btn-primary" type="submit">Simpan</button>
+    <p class="form-text mt-2 mb-0">Total bobot harus 100%. Komponen yang sudah memiliki nilai tidak dapat dihapus.</p>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}<script>
+  function hitung() { var s = 0; document.querySelectorAll(".w").forEach(function (i) { var v = parseFloat((i.value || "0").replace(",", ".")); if (!isNaN(v)) s += v; });
+    var ok = Math.abs(s - 100) < 1e-9, t = document.getElementById("total"); if (!t) return; t.textContent = s; t.style.color = ok ? "var(--c-ok)" : "var(--c-danger)";
+    document.getElementById("msg").innerHTML = ok ? '<span class="badge-status badge-ok">Total 100%</span>' : '<span class="badge-status badge-danger">Selisih ' + Math.abs(100 - s) + '%</span>'; }
+  document.querySelectorAll(".w").forEach(function (i) { i.addEventListener("input", hitung); }); hitung();
+</script>{% endblock %}

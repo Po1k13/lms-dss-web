@@ -1,0 +1,31 @@
+# Blueprint Render (https://render.com/docs/blueprint-spec): satu web service dan satu PostgreSQL gratis.
+# Data aplikasi online adalah data sintetis. Basis data gratis Render berakhir 30 hari setelah dibuat.
+services:
+  - type: web
+    name: lms-dss
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: sh scripts/start_online.sh
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lms-dss-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DEMO_MODE
+        value: "True"
+      # Diisi di dasbor Render saat membuat Blueprint; jangan ditulis di repositori.
+      - key: DEMO_PASSWORD
+        sync: false
+
+databases:
+  - name: lms-dss-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"

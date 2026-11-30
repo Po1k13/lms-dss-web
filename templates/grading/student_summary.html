@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Nilai dan Kompetensi Saya{% endblock %}
+{% block content %}
+<div class="page-title"><h1>Nilai dan Kompetensi Saya</h1><span class="ref-badge">FR-13 · UC-08</span></div>
+{% if kosong %}
+<div class="card"><div class="empty-state"><div class="title">Belum ada nilai</div><div>Nilai dan kompetensi Anda akan tampil setelah guru menginput.</div></div></div>
+{% else %}
+<div class="row g-3">
+  <div class="col-12 col-xl-7"><div class="card"><div class="card-header">Perkembangan nilai akhir per mapel</div>
+    <div class="card-body"><div class="chart-box" style="height:340px"><canvas id="perk" role="img" aria-label="Grafik batang nilai akhir per mapel pada periode sebelumnya dan periode aktif"></canvas></div></div></div></div>
+  <div class="col-12 col-xl-5">
+    <div class="card mb-3"><div class="card-header">Nilai akhir</div>
+      <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Nilai akhir per mata pelajaran</caption>
+        <thead><tr><th scope="col">Mapel</th><th scope="col" class="text-end">{{ data.lalu|default:"Sebelumnya" }}</th><th scope="col" class="text-end">{{ data.aktif|default:"Aktif" }}</th></tr></thead>
+        <tbody>{% for nama, v in data.mapel.items %}<tr><td>{{ nama }}</td>
+          <td class="text-end">{% if v.lalu %}{{ v.lalu.label }}{% else %}–{% endif %}</td>
+          <td class="text-end">{% if v.aktif %}{% if v.aktif.complete %}<strong>{{ v.aktif.label }}</strong>{% else %}<span class="badge-status badge-warn">Belum lengkap</span>{% endif %}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="card-body pt-2"><small class="text-muted">"Belum lengkap" berarti ada komponen yang belum dinilai guru; bukan nol.</small></div></div>
+    <div class="card"><div class="card-header">Rubrik kompetensi terbaru (1–4)</div>
+      <ul class="todo-list">{% for k, sc in data.rubrik %}<li class="todo-item"><span>{{ k.name }}</span><strong>{% if sc %}{{ sc.rubric }}{% else %}–{% endif %}</strong></li>{% endfor %}</ul></div>
+  </div></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{% if not kosong %}{{ grafik|json_script:"grafik-data" }}
+<script>
+  var g = JSON.parse(document.getElementById("grafik-data").textContent);
+  new Chart(document.getElementById("perk"), { type: "bar", data: { labels: g.labels, datasets: [
+    { label: g.label_lalu, data: g.lalu, backgroundColor: "#6B7280", borderRadius: 3 }, { label: g.label_aktif, data: g.aktif, backgroundColor: LMS.colors.blue, borderRadius: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { min: 0, max: 100 }, x: { grid: { display: false } } } } });
+</script>{% endif %}{% endblock %}
