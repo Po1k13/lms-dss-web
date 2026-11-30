@@ -30,6 +30,9 @@ def navigation(request):
                     url = reverse(route)
                 except NoReverseMatch:
                     url = None
+            if url is None and not settings.DEMO_MODE:  # tampilan bersih: tanpa butir "Segera"
+                continue
             rows.append({"label": label, "url": url, "tag": tag, "active": bool(route) and route == current})
-        groups.append({"title": title, "items": rows})
+        if rows:
+            groups.append({"title": title, "items": rows})
     return {"menu_groups": groups}

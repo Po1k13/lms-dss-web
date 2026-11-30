@@ -9,7 +9,7 @@
 <link href="{% static 'css/app.css' %}" rel="stylesheet">
 {% block extra_head %}{% endblock %}
 </head>
-<body data-role="{{ user.role|default:'' }}">
+<body data-role="{{ user.role|default:'' }}"{% if not DEMO_MODE %} class="tanpa-banner"{% endif %}>
 <a class="skip-link" href="#konten">Lewati ke konten</a>
 {% include "partials/demo_banner.html" %}
 <div class="app-shell">

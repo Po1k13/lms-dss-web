@@ -22,7 +22,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn btn-primary w-100" type="submit">Masuk</button>
   </form>
-  <p class="form-text mt-3 mb-0">Akun demo: <code>admin_demo</code>, <code>guru_demo</code>, <code>siswa_demo</code>. {% if ONLINE %}Kata sandi diberikan oleh tim pengembang.{% else %}Kata sandi ada di berkas <code>.env</code> (salinan <code>.env.example</code>), baris <code>DEMO_PASSWORD</code>. Buka aplikasi lewat <code>http://localhost:8000</code>.{% endif %}</p>
+  {% if DEMO_MODE %}<p class="form-text mt-3 mb-0">Akun demo: <code>admin_demo</code>, <code>guru_demo</code>, <code>siswa_demo</code>. {% if ONLINE %}Kata sandi diberikan oleh tim pengembang.{% else %}Kata sandi ada di berkas <code>.env</code> (salinan <code>.env.example</code>), baris <code>DEMO_PASSWORD</code>. Buka aplikasi lewat <code>http://localhost:8000</code>.{% endif %}</p>{% endif %}
 </div></div>
 <p class="sample-note text-center mt-3">Lupa kata sandi? Hubungi Admin untuk mereset.</p>
   </div></div>

@@ -21,8 +21,8 @@
     <thead><tr><th scope="col">Waktu</th><th scope="col">Jenis kejadian</th><th scope="col">Pengguna</th><th scope="col">Objek</th><th scope="col">Keterangan</th></tr></thead>
     <tbody>{% for e in page %}
       <tr><td>{{ e.created_at|date:"d M Y H:i:s" }}</td><td><code>{{ e.event_type }}</code></td>
-        <td>{{ e.user.username|default:"(tidak dikenal)" }}</td><td>{{ e.entity }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}</td>
-        <td>{{ e.detail }}{% if e.sebelum_teks %}<div class="small text-muted">Sebelum: {{ e.sebelum_teks|join:"; " }}</div>{% endif %}{% if e.sesudah_teks %}<div class="small text-muted">Sesudah: {{ e.sesudah_teks|join:"; " }}</div>{% endif %}</td></tr>
+        <td>{% if not e.user %}(tidak dikenal){% elif DEMO_MODE or not e.user.full_name %}{{ e.user.username }}{% else %}<span title="{{ e.user.username }}">{{ e.user.full_name }}</span>{% endif %}</td><td>{{ e.entity }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}</td>
+        <td>{{ e.detail_tampil }}{% if e.sebelum_teks %}<div class="small text-muted">Sebelum: {{ e.sebelum_teks|join:"; " }}</div>{% endif %}{% if e.sesudah_teks %}<div class="small text-muted">Sesudah: {{ e.sesudah_teks|join:"; " }}</div>{% endif %}</td></tr>
     {% endfor %}</tbody></table></div>
   <div class="card-body d-flex justify-content-between align-items-center">
     <small class="text-muted">Hanya Admin; tidak ada tombol ubah atau hapus.</small>

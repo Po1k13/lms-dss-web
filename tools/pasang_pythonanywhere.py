@@ -3,6 +3,7 @@
 
 Membuat .venv, memasang paket, menulis .env (kata sandi demo ditanyakan, tidak ditampilkan), migrasi,
 collectstatic, seed_demo, lalu mengisi berkas WSGI web app. Aman dijalankan ulang; .env yang ada dipakai lagi.
+Opsi `--bersih` menyembunyikan penanda data sintetis (DEMO_MODE=False).
 Langkah lengkap: docs/Panduan-Deploy-PythonAnywhere.md.
 """
 
@@ -52,6 +53,12 @@ def isi_env(host: str, sandi: str, root: Path) -> str:
         f"DEMO_PASSWORD={sandi}",
     ]
     return "\n".join(baris) + "\n"
+
+
+def atur_bersih(isi: str) -> str:
+    """Isi .env dengan DEMO_MODE=False; baris lain tidak berubah."""
+    baris = [b for b in isi.splitlines() if not b.startswith("DEMO_MODE=")]
+    return "\n".join([*baris, "DEMO_MODE=False"]) + "\n"
 
 
 def isi_wsgi(root: Path) -> str:
@@ -117,6 +124,9 @@ def main() -> None:
     else:
         env.write_text(isi_env(host, tanya_sandi(sandi_contoh(ROOT)), ROOT), encoding="utf-8")
         env.chmod(0o600)
+    if "--bersih" in sys.argv[1:]:
+        env.write_text(atur_bersih(env.read_text(encoding="utf-8")), encoding="utf-8")
+        print("DEMO_MODE=False: penanda data sintetis disembunyikan.")
 
     run(str(py), "manage.py", "migrate", "--noinput")
     run(str(py), "manage.py", "collectstatic", "--noinput")

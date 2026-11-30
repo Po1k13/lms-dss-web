@@ -52,6 +52,9 @@ class Command(BaseCommand):
         ).exists()
         if sudah_ada:
             self.stdout.write("Data sintetis sudah ada; gunakan --reset untuk mengisi ulang.")
+            r = seeding.rapikan_nama()
+            if r:
+                self.stdout.write(f"{r} nama akun dirapikan.")
             n = seeding.sinkron_akun_demo(password)
             if n:
                 self.stdout.write(

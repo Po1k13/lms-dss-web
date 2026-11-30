@@ -34,6 +34,8 @@ def log_list(request):
     nama = daftar_nama()
     for e in page:
         e.sebelum_teks, e.sesudah_teks = ringkas(e.before, nama), ringkas(e.after, nama)
+        # Entri lama tidak dapat diubah; akhiran nama versi lama hanya dihilangkan saat ditampilkan.
+        e.detail_tampil = e.detail.replace(" (fiktif)", "")
     ctx = {
         "page": page,
         "jenis": jenis,

@@ -201,20 +201,32 @@ def sinkron_akun_demo(password: str) -> int:
     return diperbaiki
 
 
+AKHIRAN_LAMA = " (fiktif)"
+
+
+def rapikan_nama() -> int:
+    """Hapus akhiran "(fiktif)" pada nama akun sintetis dari database versi lama; idempoten.
+
+    Status sintetis tetap tercatat pada `data_source`.
+    """
+    n = 0
+    for user in User.objects.filter(data_source=DataSource.SYNTHETIC, full_name__endswith=AKHIRAN_LAMA):
+        user.full_name = user.full_name.removesuffix(AKHIRAN_LAMA)
+        user.save(update_fields=["full_name"])
+        n += 1
+    return n
+
+
 def seed_domain(seed: int, password: str) -> Hasil:
     rng = random.Random(seed)
     fake = Faker("id_ID")
     fake.seed_instance(seed)
     hasil = Hasil()
 
-    admin = _akun("admin_demo", Role.ADMIN, "Bu Rina (fiktif)", password, hasil)
+    admin = _akun("admin_demo", Role.ADMIN, "Bu Rina", password, hasil)
     guru_user = {}
     for uname in GURU:
-        nama = (
-            "Pak Dimas (fiktif)"
-            if uname == "guru_demo"
-            else f"{fake.first_name()} {fake.last_name()} (fiktif)"
-        )
+        nama = "Pak Dimas" if uname == "guru_demo" else f"{fake.first_name()} {fake.last_name()}"
         u = _akun(uname, Role.GURU, nama, password, hasil)
         Teacher.objects.get_or_create(user=u, defaults={"data_source": SYN})
         guru_user[uname] = u
@@ -240,10 +252,10 @@ def seed_domain(seed: int, password: str) -> Hasil:
         for idx in range(SISWA_PER_KELAS):
             nomor += 1
             if nomor == 1:
-                username, nama = "siswa_demo", "Alya (fiktif)"
+                username, nama = "siswa_demo", "Alya"
                 pw = password
             else:
-                username, nama = f"siswa_{nomor:03d}", f"{fake.first_name()} {fake.last_name()} (fiktif)"
+                username, nama = f"siswa_{nomor:03d}", f"{fake.first_name()} {fake.last_name()}"
                 pw = None  # akun tanpa kata sandi: tidak untuk login
             user, dibuat = User.objects.get_or_create(
                 username=username, defaults={"role": Role.SISWA, "full_name": nama, "data_source": SYN}

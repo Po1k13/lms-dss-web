@@ -47,6 +47,7 @@ Sumber: https://www.pythonanywhere.com/pricing/ (dibaca 30 November 2026) untuk 
 ## Memperbarui atau mengganti kata sandi
 
 - Versi baru: `cd ~/lms-dss && git pull`, jalankan skrip lagi, lalu **Reload**. `.env`, basis data, dan unggahan tidak tertimpa.
+- Tampilan tanpa penanda data sintetis: jalankan skrip dengan `--bersih` (`DEMO_MODE=False`), lalu **Reload**. Data tetap sintetis; sebutkan di tempat lain, misalnya halaman proyek.
 - Ganti kata sandi demo: ubah `DEMO_PASSWORD` di `~/lms-dss/.env`, jalankan skrip lagi, lalu **Reload**.
 
 ## Bila gagal
