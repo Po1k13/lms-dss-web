@@ -3,18 +3,14 @@
 {% block bingkai %}
 <main id="konten" class="login-wrap">
   <div class="login-kiri">
-    <a class="dp-merek" href="{% url 'depan' %}"><span class="brand-mark">L</span>LMS-DSS</a>
-    <h2>Kandidat lomba, beserta alasannya</h2>
-    <p>Sistem mengusulkan, guru pembina yang memutuskan.</p>
+    <a class="dp-merek" href="{% url 'depan' %}">{% include "partials/merek.html" %}</a>
+    <h2>Kenapa dia yang terpilih?</h2>
+    <p>Masuk dulu, lalu lihat alasannya.</p>
     {% include "partials/ilustrasi_peringkat.html" %}
   </div>
-  <div class="login-kanan"><div style="width:100%;max-width:23rem">
-<div class="text-center mb-4">
-  <span class="brand-mark mx-auto mb-2" style="width:3rem;height:3rem;font-size:1.4rem">L</span>
-  <h1 class="h3 fw-bold mb-1">Masuk ke LMS-DSS</h1>
-  <div class="text-muted">Data akademik dan rekomendasi kandidat kompetisi</div>
-</div>
-<div class="card"><div class="card-body p-4">
+  <div class="login-kanan"><div class="login-isi">
+<div class="mb-4"><h1>Masuk</h1><div class="text-muted">Pakai akun yang diberikan sekolah.</div></div>
+<div>
   {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
@@ -24,8 +20,8 @@
     <button class="btn btn-primary w-100" type="submit">Masuk</button>
   </form>
   {% if DEMO_MODE %}<p class="form-text mt-3 mb-0">Akun demo: <code>admin_demo</code>, <code>guru_demo</code>, <code>siswa_demo</code>. {% if ONLINE %}Kata sandi diberikan oleh tim pengembang.{% else %}Kata sandi ada di berkas <code>.env</code> (salinan <code>.env.example</code>), baris <code>DEMO_PASSWORD</code>. Buka aplikasi lewat <code>http://localhost:8000</code>.{% endif %}</p>{% endif %}
-</div></div>
-<p class="sample-note text-center mt-3">Lupa kata sandi? Hubungi Admin untuk mereset.<br><a class="login-kembali" href="{% url 'depan' %}">Kembali ke halaman depan</a></p>
+</div>
+<p class="sample-note mt-4">Lupa kata sandi? Hubungi Admin untuk mereset. <a class="login-kembali" href="{% url 'depan' %}">Kembali ke halaman depan</a></p>
   </div></div>
 </main>
 <script>

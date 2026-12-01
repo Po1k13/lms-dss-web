@@ -5,9 +5,9 @@
 <div class="row g-3 mb-3">
   <div class="col-12 col-xl-8">
     <div class="card h-100"><div class="card-header">Hasil rekomendasi tervalidasi</div>
-      {% if d.hasil %}<ul class="todo-list">{% for h in d.hasil %}<li class="todo-item bertumpuk"><div><div class="fw-semibold">{{ h.kompetisi.name }}</div>
-        <div class="small text-muted">Divalidasi guru pembina · skor kecocokan berdasarkan kriteria {% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}</div>{% if h.saran %}<div class="small mt-1"><strong>Saran:</strong> {{ h.saran.0 }}</div>{% endif %}</div>
-        <div>{% if h.dipilih %}<span class="badge-status badge-ok">Dipilih</span>{% else %}<span class="badge-status badge-neutral">Belum dipilih</span>{% endif %} <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'recommendations:result-view' %}">Lihat alasan dan saran</a></div></li>{% endfor %}</ul>
+      {% if d.hasil %}<ul class="todo-list">{% for h in d.hasil %}<li class="todo-item bertumpuk"><div class="flex-grow-1"><div class="fw-semibold">{{ h.kompetisi.name }}</div>
+        <div class="small text-muted">Divalidasi guru pembina, skor kecocokan berdasarkan kriteria {% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}</div><div class="my-2">{% include "partials/komposisi.html" with komposisi=h.komposisi %}</div>{% include "partials/kunci_kriteria.html" with komposisi=h.komposisi %}{% if h.saran %}<div class="small mt-2"><strong>Saran:</strong> {{ h.saran.0 }}</div>{% endif %}</div>
+        <div class="d-flex flex-column align-items-start align-items-sm-end gap-2">{% if h.dipilih %}<span class="badge-status badge-ok">Dipilih</span>{% else %}<span class="badge-status badge-neutral">Belum dipilih</span>{% endif %} <a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'recommendations:result-view' %}">Lihat alasan dan saran</a></div></li>{% endfor %}</ul>
       {% else %}<div class="empty-state"><div class="title">Hasil belum tersedia</div><div>Hasil rekomendasi muncul setelah guru pembina memvalidasi.</div></div>{% endif %}</div>
   </div>
   <div class="col-12 col-xl-4">{% include "partials/perlu_tindakan.html" with items=d.perlu_tindakan %}</div>
@@ -15,7 +15,7 @@
 <div class="row g-3">
   <div class="col-12 col-xl-8">
     <div class="row g-3 mb-3">
-      <div class="col-12"><div class="card h-100"><div class="card-header">Nilai akhir per mapel{% if d.periode %} · {{ d.periode }}{% endif %}</div>
+      <div class="col-12"><div class="card h-100"><div class="card-header">Nilai akhir per mapel{% if d.periode %}, {{ d.periode }}{% endif %}</div>
         {% if d.nilai_aktif %}<div class="card-body"><div class="chart-box" style="height:260px"><canvas id="nilai" role="img" aria-label="Grafik batang nilai akhir per mata pelajaran"></canvas></div></div>{% endif %}
         <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Nilai akhir per mata pelajaran</caption>
           <thead><tr><th scope="col">Mapel</th><th scope="col" class="text-end">Nilai akhir</th></tr></thead>
@@ -30,11 +30,11 @@
     </div>
   </div>
   <div class="col-12 col-xl-4">
-    <div class="card"><div class="card-header">Ringkasan minat (skor 1–5){% if d.minat_versi %} · versi {{ d.minat_versi }}{% endif %}</div>
+    <div class="card"><div class="card-header">Ringkasan minat (skor 1–5){% if d.minat_versi %}, versi {{ d.minat_versi }}{% endif %}</div>
       {% if d.minat %}<ul class="todo-list">{% for nama, skor in d.minat %}<li class="todo-item"><span>{{ nama }}</span><strong>{{ skor }}</strong></li>{% endfor %}</ul>
       {% else %}<div class="empty-state"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minat Anda ikut dipertimbangkan.</div></div>{% endif %}</div>
     <div class="card mt-3"><div class="card-header">Status prestasi</div>
-      {% if d.prestasi %}<ul class="todo-list">{% for a in d.prestasi %}<li class="todo-item"><div><div>{{ a.name }}</div><div class="small text-muted">Tingkat {{ a.level }} · {{ a.year }}</div></div>
+      {% if d.prestasi %}<ul class="todo-list">{% for a in d.prestasi %}<li class="todo-item"><div><div>{{ a.name }}</div><div class="small text-muted">Tingkat {{ a.level }}, tahun {{ a.year }}</div></div>
         {% if a.status == "TERVERIFIKASI" %}<span class="badge-status badge-ok">Terverifikasi</span>{% elif a.status == "DITOLAK" %}<span class="badge-status badge-danger">Ditolak</span>{% else %}<span class="badge-status badge-warn">Menunggu</span>{% endif %}</li>{% endfor %}</ul>
       {% else %}<div class="empty-state"><div class="title">Belum ada prestasi</div><div>Ajukan prestasi beserta bukti agar dapat diverifikasi guru.</div></div>{% endif %}</div>
   </div>
@@ -47,6 +47,6 @@
   if (n) new Chart(n, { type: "bar", data: { labels: g.nilai.labels, datasets: [{ label: "Nilai akhir", data: g.nilai.data, backgroundColor: LMS.colors.blue, borderRadius: 4 }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 }, x: { grid: { display: false } } } } });
   var r = document.getElementById("radar");
-  if (r) new Chart(r, { type: "radar", data: { labels: g.radar.labels.map(function (s) { var k = s.split(" "), m = Math.ceil(k.length / 2); return k.length > 2 ? [k.slice(0, m).join(" "), k.slice(m).join(" ")] : s; }), datasets: [{ label: "Rubrik", data: g.radar.data, backgroundColor: "rgba(6,106,201,.2)", borderColor: LMS.colors.blue, pointBackgroundColor: LMS.colors.blue }] },
+  if (r) new Chart(r, { type: "radar", data: { labels: g.radar.labels.map(function (s) { var k = s.split(" "), m = Math.ceil(k.length / 2); return k.length > 2 ? [k.slice(0, m).join(" "), k.slice(m).join(" ")] : s; }), datasets: [{ label: "Rubrik", data: g.radar.data, backgroundColor: "rgba(15,123,87,.18)", borderColor: LMS.colors.blue, pointBackgroundColor: LMS.colors.blue }] },
     options: { responsive: true, maintainAspectRatio: false, spanGaps: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 4, ticks: { stepSize: 1 }, pointLabels: { font: { size: 12 } } } } } });
 </script>{% endblock %}

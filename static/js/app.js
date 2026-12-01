@@ -5,8 +5,9 @@
   var s = p.get("state");
   if (s === "empty" || s === "loading" || s === "error" || s === "success") document.body.setAttribute("data-state", s);
 })();
+if (window.Chart) { Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 13; Chart.defaults.color = "#202020"; Chart.defaults.maxBarThickness = 24; }
 window.LMS = {
-  colors: { blue: "#066AC9", teal: "#0F766E", grid: "#E5E7EB", ink: "#111827" },
+  colors: { blue: "#0F7B57", teal: "#0F766E", grid: "#E3E9E6", ink: "#202020" },
   bar: function (id, labels, data, label, color, max) {
     var el = document.getElementById(id); if (!el || !window.Chart) return null;
     return new Chart(el, {

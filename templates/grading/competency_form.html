@@ -18,7 +18,7 @@
       <thead><tr><th scope="col">Kompetensi</th><th scope="col">Rubrik (1–4)</th><th scope="col">Catatan</th></tr></thead>
       <tbody>{% for k, sc in baris %}
         <tr><th scope="row" class="fw-normal">{{ k.name }}</th>
-          <td><fieldset><legend class="visually-hidden">Rubrik {{ k.name }}</legend>
+          <td><fieldset class="ljk"><legend class="visually-hidden">Rubrik {{ k.name }}</legend>
             {% for n in "1234" %}<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="r_{{ k.pk }}" id="r{{ k.pk }}-{{ n }}" value="{{ n }}" {% if sc and sc.rubric|stringformat:"s" == n %}checked{% endif %}><label class="form-check-label" for="r{{ k.pk }}-{{ n }}">{{ n }}</label></div>{% endfor %}</fieldset></td>
           <td><label class="visually-hidden" for="c{{ k.pk }}">Catatan {{ k.name }}</label><input class="form-control form-control-sm" id="c{{ k.pk }}" name="c_{{ k.pk }}" value="{{ sc.note }}" placeholder="Catatan (opsional)"></td></tr>
       {% endfor %}</tbody></table></div>

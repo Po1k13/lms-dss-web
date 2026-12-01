@@ -3,13 +3,16 @@
 {% block content %}
 <div class="page-title"><h1>Detail Kandidat: {{ rec.student }}</h1><span class="ref-badge">FR-23, FR-24 · UC-14</span></div>
 {% include "partials/tabs.html" %}
-<p class="small text-muted">{{ c.name }} · Run #{{ run.pk }} · {{ run.run_at|date:"d M Y H:i" }}</p>
-<div class="row g-3 mb-3">
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Skor kecocokan berdasarkan kriteria</div><div class="value">{% if rec.score is not None %}{{ rec.score|floatformat:1 }}{% else %}–{% endif %}</div><div class="hint">bukan probabilitas menang</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Peringkat</div><div class="value">{{ rec.rank|default:"–" }}</div><div class="hint">{% if rec.in_quota %}<span class="badge-status badge-info">Dalam kuota (saran)</span>{% else %}tidak dalam kuota{% endif %}</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Kelengkapan data</div><div class="value">{% if rec.completeness is not None %}{{ rec.completeness|floatformat:"-1" }}%{% else %}–{% endif %}</div><div class="hint">ambang minimum {{ ambang_kelengkapan }}%</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="label">Status</div><div class="value fs-5 pt-1">{% if rec.status == "MEMENUHI" %}<span class="badge-status badge-ok">MEMENUHI</span>{% elif rec.status == "TIDAK_MEMENUHI" %}<span class="badge-status badge-danger">TIDAK MEMENUHI</span>{% else %}<span class="badge-status badge-warn">{{ rec.get_status_display }}</span>{% endif %}</div></div></div></div>
-</div>
+<p class="text-muted">{{ c.name }}, run #{{ run.pk }} pada {{ run.run_at|date:"d M Y H:i" }}</p>
+<section class="lembar-skor" aria-label="Ringkasan skor">
+  <div class="skor-besar">{% if rec.score is not None %}{{ rec.score|floatformat:1 }}{% else %}–{% endif %}<small>Skor kecocokan berdasarkan kriteria, bukan probabilitas menang</small></div>
+  <div>{% include "partials/komposisi.html" with besar=1 %}{% if komposisi %}{% include "partials/kunci_kriteria.html" %}{% else %}<p class="text-muted mb-0">Siswa ini tidak berskor, jadi komposisi tidak tersedia.</p>{% endif %}</div>
+  <dl class="fakta">
+    <div><dt>Peringkat</dt><dd>{{ rec.rank|default:"–" }} <small>{% if rec.in_quota %}Dalam kuota (saran){% else %}tidak dalam kuota{% endif %}</small></dd></div>
+    <div><dt>Kelengkapan data</dt><dd>{% if rec.completeness is not None %}{{ rec.completeness|floatformat:"-1" }}%{% else %}–{% endif %} <small>minimum {{ ambang_kelengkapan }}%</small></dd></div>
+    <div><dt>Status syarat</dt><dd>{% if rec.status == "MEMENUHI" %}<span class="badge-status badge-ok">MEMENUHI</span>{% elif rec.status == "TIDAK_MEMENUHI" %}<span class="badge-status badge-danger">TIDAK MEMENUHI</span>{% else %}<span class="badge-status badge-warn">{{ rec.get_status_display }}</span>{% endif %}</dd></div>
+  </dl>
+</section>
 
 <div class="row g-3 mb-3">
  <div class="col-12 col-xl-7">

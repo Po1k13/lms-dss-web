@@ -102,7 +102,7 @@ def candidate_list(request):
     ctx.update({"run": run, "tabs": _tabs("peringkat", c, run)})
     if run is None:
         return render(request, "recommendations/candidate_list.html", ctx)
-    hasil = list(run.results.select_related("student__user"))
+    hasil = list(run.results.select_related("student__user").prefetch_related("details"))
     kelas_siswa = dict(
         ClassMember.objects.filter(
             school_class__academic_year=run.academic_year_id, student_id__in=[r.student_id for r in hasil]
@@ -112,7 +112,14 @@ def candidate_list(request):
     baris = []
     for r in hasil:
         k = keputusan.get(r.pk)
-        baris.append({"r": r, "kelas": kelas_siswa.get(r.student_id, "–"), "keputusan": k})
+        baris.append(
+            {
+                "r": r,
+                "kelas": kelas_siswa.get(r.student_id, "–"),
+                "keputusan": k,
+                "komposisi": services.komposisi_skor(r, r.details.all()),
+            }
+        )
     # filter (FR-24)
     f_kelas = request.GET.get("kelas", "")
     f_min, f_maks = _desimal(request.GET.get("skor_min", "")), _desimal(request.GET.get("skor_maks", ""))
@@ -204,6 +211,7 @@ def candidate_detail(request, pk):
             "c": c,
             "rincian": rincian,
             "syarat": syarat,
+            "komposisi": services.komposisi_skor(rec, [b["d"] for b in rincian]),
             "grafik": grafik,
             "total_kontribusi": sum((b["d"].contribution or 0) for b in rincian),
             "tabs": _tabs("peringkat", c, run),

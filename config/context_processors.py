@@ -32,7 +32,15 @@ def navigation(request):
                     url = None
             if url is None and not settings.DEMO_MODE:  # tampilan bersih: tanpa butir "Segera"
                 continue
-            rows.append({"label": label, "url": url, "tag": tag, "active": bool(route) and route == current})
+            rows.append(
+                {
+                    "label": label,
+                    "url": url,
+                    "tag": tag,
+                    "active": bool(route)
+                    and (route == current or (route == "home" and current.startswith("dashboard:"))),
+                }
+            )
         if rows:
             groups.append({"title": title, "items": rows})
     return {"menu_groups": groups}

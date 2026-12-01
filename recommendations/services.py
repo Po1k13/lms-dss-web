@@ -260,6 +260,27 @@ def validasi_kandidat(user, rec_pk, keputusan: str, alasan: str = "") -> Recomme
     return review
 
 
+# ---------------- komposisi skor untuk tampilan ----------------
+def komposisi_skor(rec: Recommendation, details) -> list[dict]:
+    """Bagian skor tiap kriteria berdata untuk batang komposisi; lebarnya berjumlah sama dengan skor."""
+    isi = sorted((d for d in details if not d.is_missing), key=lambda d: d.criterion_code)
+    total = sum((d.contribution or Decimal(0)) for d in isi)
+    if rec.score is None or not total:
+        return []
+    hasil = []
+    for d in isi:
+        bagian = (d.contribution or Decimal(0)) * rec.score / total
+        hasil.append(
+            {
+                "kode": d.criterion_code.lower(),
+                "nama": engine.NAMA_KRITERIA[d.criterion_code],
+                "nilai": f"{bagian:.1f}".replace(".", ","),
+                "lebar": f"{bagian:.2f}",
+            }
+        )
+    return hasil
+
+
 # ---------------- FR-27 hasil untuk siswa ----------------
 def _dua_desimal(teks: str) -> str:
     """'31.535' -> '31,54' (setengah ke atas, tanpa nol di belakang, koma desimal Indonesia)."""
@@ -301,6 +322,7 @@ def hasil_untuk_siswa(student) -> list[dict]:
                 "kompetisi": c,
                 "dipilih": k.decision == Decision.SETUJUI,
                 "skor": rec.score,
+                "komposisi": komposisi_skor(rec, rec.details.all()),
                 "kelengkapan": rec.completeness,
                 "alasan": _kalimat_alasan(rec),
                 "saran": [s["text"] for s in rec.suggestions],

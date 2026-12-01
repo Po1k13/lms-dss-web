@@ -64,4 +64,4 @@ def test_uji_wsgi_membaca_status_halaman(db, settings):
 
     settings.ALLOWED_HOSTS = ["contoh.pythonanywhere.com"]
     status, isi = uji_wsgi.minta(get_wsgi_application(), "contoh.pythonanywhere.com", "/akun/masuk/")
-    assert status.startswith("200") and b"Masuk ke LMS-DSS" in isi
+    assert status.startswith("200") and b"Kata sandi" in isi

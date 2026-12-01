@@ -8,13 +8,13 @@
 <div class="card mb-3"><div class="empty-state"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minat Anda ikut dipertimbangkan.</div></div></div>
 {% endif %}
 <div class="card"><div class="card-body">
-  <p class="mb-2">Seberapa besar minat Anda pada tiap bidang? <span class="text-muted">1 = sangat rendah · 5 = sangat tinggi. Semua kategori wajib diisi.</span></p>
+  <p class="mb-2">Seberapa besar minat Anda pada tiap bidang? <span class="text-muted">1 sangat rendah, 5 sangat tinggi. Semua kategori wajib diisi.</span></p>
   {% if galat_umum %}<div class="alert alert-danger" role="alert">{{ galat_umum }}</div>{% endif %}
   <form method="post" novalidate>{% csrf_token %}
     <div class="table-responsive"><table class="table align-middle"><caption class="visually-hidden">Kuesioner minat 9 kategori skala 1 sampai 5</caption>
       <thead><tr><th scope="col">Kategori</th><th scope="col">Skor minat</th></tr></thead>
       <tbody>{% for b in baris %}<tr><th scope="row" class="fw-normal">{{ b.kategori.name }}</th><td>
-        <fieldset><legend class="visually-hidden">Minat {{ b.kategori.name }}</legend>
+        <fieldset class="ljk"><legend class="visually-hidden">Minat {{ b.kategori.name }}</legend>
         {% for n in skor %}<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="{{ b.nama }}" id="{{ b.nama }}-{{ n }}" value="{{ n }}"{% if b.nilai == n %} checked{% endif %}><label class="form-check-label" for="{{ b.nama }}-{{ n }}">{{ n }}</label></div>{% endfor %}
         </fieldset>{% if b.galat %}<div class="text-danger small" role="alert">{{ b.galat }}</div>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
     <button class="btn btn-primary" type="submit">Simpan kuesioner</button>

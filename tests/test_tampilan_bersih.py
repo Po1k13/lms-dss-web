@@ -60,3 +60,25 @@ def test_opsi_bersih_hanya_mengubah_demo_mode():
     """Covers: NFR-10."""
     hasil = pasang.atur_bersih("SECRET_KEY=a=b\nDEMO_MODE=True\nDEMO_PASSWORD=x\n")
     assert hasil == "SECRET_KEY=a=b\nDEMO_PASSWORD=x\nDEMO_MODE=False\n"
+
+
+@pytest.mark.django_db
+def test_komposisi_skor_berjumlah_sama_dengan_skor(client):
+    """Covers: FR-23, FR-24."""
+    from decimal import Decimal
+
+    from competitions.models import Competition
+    from recommendations import services
+
+    call_command("seed_demo", "--seed", "42")
+    guru = User.objects.get(username="guru_demo")
+    k = Competition.objects.filter(coach__user=guru).first()
+    run = services.jalankan_rekomendasi(guru, k.pk)
+    for rec in run.results.filter(rank__isnull=False):
+        bagian = services.komposisi_skor(rec, rec.details.all())
+        assert abs(sum(Decimal(b["lebar"]) for b in bagian) - rec.score) < Decimal("0.05")
+    tanpa = run.results.filter(score__isnull=True).first()
+    assert services.komposisi_skor(tanpa, tanpa.details.all()) == []
+    client.force_login(guru)
+    html = client.get(reverse("recommendations:candidate-list")).content.decode()
+    assert 'class="komposisi"' in html and "Dari mana skornya" in html

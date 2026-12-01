@@ -16,8 +16,8 @@
   KANDIDAT.forEach(function (k) {
     var el = document.createElement("div");
     el.className = "dp-item";
-    el.innerHTML = '<span class="no"></span><div><strong></strong><div class="tumpuk">' +
-      KRITERIA.map(function (c) { return '<i class="w-' + c[0] + '"></i>'; }).join("") + '</div><small></small></div><span class="sk"></span>';
+    el.innerHTML = '<span class="no"></span><div class="nm"><strong></strong><small></small></div><div class="komposisi">' +
+      KRITERIA.map(function (c) { return '<i class="k-' + c[0] + '"></i>'; }).join("") + '</div><span class="sk"></span>';
     el.querySelector("strong").textContent = k.n;
     k.el = el;
     wadah.appendChild(el);
@@ -37,8 +37,8 @@
       var m = k.sumbang.indexOf(Math.max.apply(null, k.sumbang));
       k.el.querySelector(".no").textContent = i + 1;
       k.el.querySelector(".sk").textContent = angka(k.skor);
-      k.el.querySelector("small").textContent = total ? "Sumbangan terbesar: " + KRITERIA[m][1] + " (" + angka(k.sumbang[m]) + ")" : "Semua bobot nol";
-      k.el.querySelectorAll(".tumpuk i").forEach(function (b, j) { b.style.width = k.sumbang[j] + "%"; });
+      k.el.querySelector("small").textContent = total ? "paling terbantu " + KRITERIA[m][1] + " (" + angka(k.sumbang[m]) + ")" : "bobotnya masih nol semua";
+      k.el.querySelectorAll(".komposisi i").forEach(function (b, j) { b.style.width = k.sumbang[j] + "%"; });
       k.el.classList.toggle("atas", i === 0 && total > 0);
       wadah.appendChild(k.el);
     });

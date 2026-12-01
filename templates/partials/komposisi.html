@@ -1,0 +1,1 @@
+{% if komposisi %}<div class="komposisi{% if besar %} besar{% endif %}" role="img" aria-label="{% for k in komposisi %}{{ k.nama }} {{ k.nilai }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for k in komposisi %}<i class="k-{{ k.kode }}" style="width:{{ k.lebar }}%" title="{{ k.nama }}: {{ k.nilai }} poin"></i>{% endfor %}</div>{% endif %}

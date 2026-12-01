@@ -2,7 +2,7 @@
 <nav class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Navigasi utama">
   <div class="offcanvas-header d-lg-none"><span class="fw-bold text-white">Menu</span><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Tutup menu"></button></div>
   <div class="offcanvas-body d-block p-0">
-    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">L</span><span>LMS-DSS</span></a>
+    <a class="brand" href="{% url 'home' %}">{% include "partials/merek.html" %}</a>
     <span class="role-chip">{{ user.get_role_display }}</span>
     <ul class="side-nav">
       {% for g in menu_groups %}

@@ -1,0 +1,1 @@
+<ul class="kunci{% if jarak %} jarak{% endif %}">{% if komposisi %}{% for k in komposisi %}<li class="k-{{ k.kode }}">{{ k.nama }} <strong>{{ k.nilai }}</strong></li>{% endfor %}{% else %}<li class="k-c1">Nilai mapel</li><li class="k-c2">Kompetensi</li><li class="k-c3">Minat bidang</li><li class="k-c4">Prestasi</li>{% endif %}</ul>

@@ -9,7 +9,7 @@
       {% for v, l in jenis_pilihan %}<option value="{{ v }}" {% if jenis == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
     <div class="col-6 col-md-3"><label class="form-label" for="a-dari">Dari tanggal</label><input id="a-dari" name="dari" type="date" class="form-control" value="{{ dari }}"></div>
     <div class="col-6 col-md-3"><label class="form-label" for="a-sampai">Sampai tanggal</label><input id="a-sampai" name="sampai" type="date" class="form-control" value="{{ sampai }}"></div>
-    <div class="col-12 col-md-2"><button class="btn btn-primary w-100" type="submit">Terapkan</button></div>
+    <div class="col-12 col-md-2"><button class="btn btn-primary w-100 px-2 text-nowrap" type="submit">Terapkan</button></div>
   </form>
 </div></div>
 {% if jenis or dari or sampai %}<div class="filter-aktif" role="status"><strong>Filter aktif:</strong>{% if jenis %}<span class="badge-status badge-info">Jenis: {{ jenis }}</span>{% endif %}{% if dari %}<span class="badge-status badge-info">Dari {{ dari }}</span>{% endif %}{% if sampai %}<span class="badge-status badge-info">Sampai {{ sampai }}</span>{% endif %}<a href="{{ request.path }}">Hapus filter</a></div>{% endif %}

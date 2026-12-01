@@ -1,6 +1,6 @@
-# LMS-DSS
+# Nimbang (LMS-DSS)
 
-Aplikasi web yang membantu guru pembina memilih kandidat kompetisi siswa. Data akademik, kompetensi, minat, dan prestasi siswa dicatat di satu tempat, lalu sistem menyusun peringkat kandidat beserta alasannya. **Keputusan tetap di guru.**
+**Kenapa dia yang terpilih?** Nimbang adalah aplikasi web yang membantu guru pembina memilih kandidat kompetisi siswa. Data akademik, kompetensi, minat, dan prestasi siswa dicatat di satu tempat, lalu sistem menyusun peringkat kandidat beserta alasannya. **Keputusan tetap di guru.**
 
 Metodenya SPK berbasis aturan dan pembobotan kriteria (Simple Additive Weighting) yang dapat dijelaskan, bukan machine learning. Semua data yang disertakan bersifat **sintetis**.
 

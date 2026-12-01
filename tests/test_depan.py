@@ -11,7 +11,7 @@ def test_pengunjung_melihat_halaman_depan(client):
     """Covers: NFR-05."""
     r = client.get("/")
     html = r.content.decode()
-    assert r.status_code == 200 and "beserta alasannya" in html
+    assert r.status_code == 200 and "Kenapa dia yang terpilih?" in html
     assert reverse("accounts:session-login") in html
     for k in ("c1", "c2", "c3", "c4"):
         assert f'id="b-{k}"' in html
