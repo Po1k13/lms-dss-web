@@ -3,9 +3,10 @@
 {% block bingkai %}
 <main id="konten" class="login-wrap">
   <div class="login-kiri">
-    <svg width="260" height="190" viewBox="0 0 260 190" aria-hidden="true"><rect x="20" y="120" width="60" height="50" rx="4" fill="#F7941D"/><rect x="100" y="80" width="60" height="90" rx="4" fill="#0A8F6C"/><rect x="180" y="100" width="60" height="70" rx="4" fill="#8B5CF6"/><circle cx="130" cy="42" r="26" fill="#FFD43B"/><path d="M118 42l9 9 16-18" stroke="#1D3B53" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="10" y="170" width="240" height="6" rx="3" fill="#fff"/></svg>
+    <a class="dp-merek" href="{% url 'depan' %}"><span class="brand-mark">L</span>LMS-DSS</a>
     <h2>Kandidat lomba, beserta alasannya</h2>
-    <p>Sistem mengusulkan, guru pembina yang memutuskan. Nilai, kompetensi, minat, dan prestasi siswa ada di satu tempat.</p>
+    <p>Sistem mengusulkan, guru pembina yang memutuskan.</p>
+    {% include "partials/ilustrasi_peringkat.html" %}
   </div>
   <div class="login-kanan"><div style="width:100%;max-width:23rem">
 <div class="text-center mb-4">
@@ -24,7 +25,7 @@
   </form>
   {% if DEMO_MODE %}<p class="form-text mt-3 mb-0">Akun demo: <code>admin_demo</code>, <code>guru_demo</code>, <code>siswa_demo</code>. {% if ONLINE %}Kata sandi diberikan oleh tim pengembang.{% else %}Kata sandi ada di berkas <code>.env</code> (salinan <code>.env.example</code>), baris <code>DEMO_PASSWORD</code>. Buka aplikasi lewat <code>http://localhost:8000</code>.{% endif %}</p>{% endif %}
 </div></div>
-<p class="sample-note text-center mt-3">Lupa kata sandi? Hubungi Admin untuk mereset.</p>
+<p class="sample-note text-center mt-3">Lupa kata sandi? Hubungi Admin untuk mereset.<br><a class="login-kembali" href="{% url 'depan' %}">Kembali ke halaman depan</a></p>
   </div></div>
 </main>
 <script>

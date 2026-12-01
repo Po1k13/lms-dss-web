@@ -2,10 +2,12 @@
 
 from django.urls import include, path
 
+from config.views import depan
 from dashboard.views import home
 
 urlpatterns = [
-    path("", home, name="home"),
+    path("", depan, name="depan"),
+    path("beranda/", home, name="home"),
     path("dashboard/", include("dashboard.urls")),
     path("akun/", include("accounts.urls")),
     path("akademik/", include("academics.urls")),

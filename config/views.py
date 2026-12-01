@@ -1,6 +1,6 @@
 """Penanganan error terpusat. Covers: FR-02, BR-02 — 403 + audit log ACCESS_DENIED."""
 
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from audit import services as audit
 from audit.models import EventType
@@ -26,3 +26,16 @@ def permission_denied(request, exception=None):
         detail=f"{request.method} {request.path}",
     )
     return render(request, "errors/403.html", status=403)
+
+
+def depan(request):
+    """Halaman depan untuk pengunjung; pengguna yang sudah masuk diarahkan ke dashboard-nya."""
+    if request.user.is_authenticated:
+        return redirect("home")
+    bobot = [
+        ("c1", "Nilai mapel", 35),
+        ("c2", "Kompetensi", 30),
+        ("c3", "Minat bidang", 20),
+        ("c4", "Prestasi terverifikasi", 15),
+    ]
+    return render(request, "depan.html", {"bobot": bobot})

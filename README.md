@@ -6,6 +6,8 @@ Metodenya SPK berbasis aturan dan pembobotan kriteria (Simple Additive Weighting
 
 Demo: https://lmss.pythonanywhere.com (kata sandi diberikan tim).
 
+![Halaman depan](docs/tampilan/halaman-depan.png)
+
 ![Dashboard guru](docs/tampilan/dashboard-guru.png)
 
 | Peringkat kandidat | Hasil untuk siswa |
