@@ -337,3 +337,13 @@ def kompetisi_dibina(user):
     return (
         Competition.objects.filter(coach__user=user).select_related("category", "coach__user").order_by("id")
     )
+
+
+def kompetisi_dibuka():
+    """Kompetisi berstatus dibuka, pendaftaran yang paling dekat ditutup lebih dulu."""
+    daftar = (
+        Competition.objects.filter(status=CompetitionStatus.DIBUKA)
+        .select_related("category", "coach__user")
+        .prefetch_related("requirements__subject", "requirements__competency", "requirements__category")
+    )
+    return sorted(daftar, key=lambda c: (c.registration_end or date.max, c.name))

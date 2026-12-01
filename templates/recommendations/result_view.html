@@ -3,19 +3,40 @@
 {% block content %}
 <div class="page-title"><h1>Rekomendasi Saya</h1><span class="ref-badge">FR-27 · UC-16</span></div>
 {% if not hasil %}
-<div class="card"><div class="empty-state"><div class="title">Hasil belum tersedia</div><div>Hasil rekomendasi muncul setelah guru pembina memvalidasi.</div></div></div>
+<div class="card mb-4"><div class="empty-state"><div class="title">Hasil belum tersedia</div><div>Hasil rekomendasi muncul setelah guru pembina memvalidasi. Sambil menunggu, pastikan datamu sudah siap.</div></div></div>
+<div class="judul"><h2>Data yang dipakai</h2></div>
+<div class="card"><ul class="todo-list">
+  <li class="todo-item"><div><div class="fw-semibold">Nilai mapel</div><div class="small text-muted">{% if siap.mapel_total %}{{ siap.mapel_lengkap }} dari {{ siap.mapel_total }} mapel sudah lengkap{% else %}Belum terdaftar di kelas periode aktif{% endif %}</div></div><a class="btn btn-sm btn-outline-primary" href="{% url 'grading:student-summary' %}">Lihat nilai</a></li>
+  <li class="todo-item"><div><div class="fw-semibold">Minat</div><div class="small text-muted">{% if siap.minat_versi %}Sudah diisi, versi {{ siap.minat_versi }}{% else %}Belum diisi{% endif %}</div></div><a class="btn btn-sm btn-outline-primary" href="{% url 'profiles:interest-fill' %}">{% if siap.minat_versi %}Perbarui{% else %}Isi minat{% endif %}</a></li>
+  <li class="todo-item"><div><div class="fw-semibold">Prestasi</div><div class="small text-muted">{{ siap.prestasi }} terverifikasi{% if siap.prestasi_menunggu %}, {{ siap.prestasi_menunggu }} menunggu dicek guru{% endif %}</div></div><a class="btn btn-sm btn-outline-primary" href="{% url 'profiles:achievement-create' %}">Ajukan prestasi</a></li>
+</ul></div>
 {% else %}
 {% for h in hasil %}
-<section class="lembar-skor" aria-label="{{ h.kompetisi.name }}">
+<article class="hasil" aria-label="{{ h.kompetisi.name }}">
+<section class="lembar-skor mb-3">
   <div class="skor-besar">{% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}<small>Skor kecocokan berdasarkan kriteria, bukan peluang menang</small></div>
   <div><h2 class="h5 fw-bold mb-3">{{ h.kompetisi.name }} {% if h.dipilih %}<span class="badge-status badge-ok">Dipilih</span>{% else %}<span class="badge-status badge-neutral">Belum dipilih</span>{% endif %}</h2>
     {% include "partials/komposisi.html" with komposisi=h.komposisi besar=1 %}{% include "partials/kunci_kriteria.html" with komposisi=h.komposisi %}</div>
-  <div class="fakta d-block">
-    <div class="row g-4"><div class="col-12 col-lg-6"><h3 class="h6 fw-bold">Alasan</h3><ul class="alasan-list">{% for a in h.alasan %}<li>{{ a }}</li>{% endfor %}</ul></div>
-    <div class="col-12 col-lg-6"><h3 class="h6 fw-bold">Saran pengembangan</h3>{% if h.saran %}<ul class="alasan-list">{% for s in h.saran %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<p class="text-muted mb-0">Tidak ada kriteria di bawah ambang. Pertahankan hasil belajar dan teruskan mengikuti kegiatan di bidang ini.</p>{% endif %}</div></div>
-    <p class="text-muted mt-3 mb-0">Kelengkapan data {{ h.kelengkapan|floatformat:"-1" }}%. Status setelah divalidasi guru pembina. Hasil ini adalah alat bantu; keputusan akhir ada pada guru pembina. Peringkat dan data siswa lain tidak ditampilkan.</p>
-  </div>
 </section>
+<ol class="jalan">
+  <li><strong>Data terkumpul</strong><span>{{ h.kelengkapan|floatformat:"-1" }}% lengkap</span></li>
+  <li><strong>Lolos syarat</strong><span>{% if h.syarat %}{{ h.syarat|length }} dari {{ h.syarat|length }} terpenuhi{% else %}Tanpa syarat wajib{% endif %}</span></li>
+  <li><strong>Skor dihitung</strong><span>{{ h.dihitung_pada|date:"j F Y" }}</span></li>
+  <li{% if not h.dipilih %} class="kini"{% endif %}><strong>{% if h.dipilih %}Dipilih{% else %}Belum dipilih{% endif %}</strong><span>{{ h.pembina }}, {{ h.diputuskan_pada|date:"j F Y" }}</span></li>
+  {% if h.dipilih %}<li class="kini"><strong>Siap lomba</strong><span>{% if h.kompetisi.event_start %}{{ h.kompetisi.event_start|date:"j F Y" }}{% else %}Jadwal menyusul{% endif %}</span></li>{% endif %}
+</ol>
+<div class="dua">
+  <section>
+    <div class="card"><div class="card-header">Alasan</div><div class="card-body"><ul class="alasan-list mb-0">{% for a in h.alasan %}<li>{{ a }}</li>{% endfor %}</ul></div></div>
+    {% if h.syarat %}<div class="card mt-3"><div class="card-header">Syarat yang kamu penuhi</div><ul class="todo-list">{% for s in h.syarat %}<li class="todo-item"><span>{{ s }}</span><span class="badge-status badge-ok">Terpenuhi</span></li>{% endfor %}</ul></div>{% endif %}
+  </section>
+  <aside><div class="card"><div class="card-header">Saran pengembangan</div>
+    {% if h.naik %}<div class="naik">{% for n in h.naik %}<p class="mb-0{% if not forloop.first %} mt-4{% endif %}">{{ n.teks }}.</p><div class="kata"><span>Sumbangan skor</span><b>{{ n.kini }} jadi {{ n.nanti }}</b></div><div class="tambah k-{{ n.kode }}" role="img" aria-label="Sekarang {{ n.kini }}, bisa menjadi {{ n.nanti }}, maksimum {{ n.maks }} poin"><i style="width:{{ n.lebar_kini }}%"></i><i style="width:{{ n.lebar_tambah }}%"></i></div><p class="text-muted small mt-2 mb-0">Batang penuh berarti {{ n.maks }} poin.</p>{% if n.kode == "c4" %}<a class="btn btn-outline-primary mt-3" href="{% url 'profiles:achievement-create' %}">Ajukan prestasi</a>{% endif %}{% endfor %}</div>
+    {% elif h.saran %}<div class="card-body"><ul class="alasan-list mb-0">{% for s in h.saran %}<li>{{ s }}</li>{% endfor %}</ul></div>
+    {% else %}<div class="card-body"><p class="text-muted mb-0">Tidak ada kriteria di bawah ambang. Pertahankan hasil belajar dan teruskan mengikuti kegiatan di bidang ini.</p></div>{% endif %}</div></aside>
+</div>
+</article>
 {% endfor %}
+<p class="text-muted mt-4 mb-0">Hasil ini adalah alat bantu; keputusan akhir ada pada guru pembina. Peringkat dan data siswa lain tidak ditampilkan.</p>
 {% endif %}
 {% endblock %}

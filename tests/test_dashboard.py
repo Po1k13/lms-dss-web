@@ -217,7 +217,7 @@ def test_tc_104_dashboard_siswa_menampilkan_nilai_radar_minat_prestasi(client, d
     html = _buka(client, dunia["sa"], "dashboard:student-view").content.decode()
     assert "Dashboard Siswa" in html and "Matematika" in html and "87,0" in html
     g = _grafik(html)
-    assert g["nilai"] == {"labels": ["Matematika"], "data": [87.0]}
+    assert "<h3>Matematika</h3>" in html and html.count('class="akhir"') == 1
     radar = dict(zip(g["radar"]["labels"], g["radar"]["data"], strict=True))
     assert radar["Matematika & logika"] == 4 and radar["Pemecahan masalah"] == 3
     assert radar["Sains"] is None  # belum dinilai: celah, bukan nol

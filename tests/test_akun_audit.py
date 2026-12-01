@@ -181,11 +181,11 @@ def test_kata_sandi_lemah_ditolak_validator(client):
 
 def test_daftar_akun_filter_dan_ubah(client):
     client.force_login(make_admin())
-    make_teacher("g1")
+    make_teacher("guru_satu")
     s, _ = make_student("s1")
     r = client.get(reverse("accounts:user-list") + "?role=SISWA")
     html = r.content.decode()
-    assert "s1" in html and "g1" not in html
+    assert "s1" in html and "guru_satu" not in html
     r = client.post(reverse("accounts:user-edit", args=[s.pk]), {"full_name": "Nama Baru"})
     assert r.status_code == 302
     s.refresh_from_db()

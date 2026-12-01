@@ -15,9 +15,9 @@ from academics.models import ClassMember, SchoolClass
 from accounts.models import Student, Teacher
 from audit.models import AuditLog, EventType
 from competitions import services as kompetisi
-from competitions.models import Competition, CompetitionStatus
+from competitions.models import Competition, CompetitionStatus, RequirementType
 from grading import services as penilaian
-from grading.models import Competency
+from grading.models import Competency, Grade
 from profiles import services as profil
 from profiles.models import AchievementStatus
 from recommendations import services as rekomendasi
@@ -120,8 +120,11 @@ def ringkasan_guru(user) -> dict:
         rata = _rata(lengkap)
         rata_nilai.append(
             {
+                "ta": ta.pk,
+                "kelas_id": ta.school_class_id,
                 "kelas": ta.school_class.name,
                 "mapel": ta.subject.name,
+                "persen": f"{len(lengkap) * 100 / len(rekap):.1f}" if rekap else "0",
                 "rata": rata,
                 "rata_teks": _fmt(rata),
                 "lengkap": len(lengkap),
@@ -150,6 +153,7 @@ def ringkasan_guru(user) -> dict:
             if n:
                 menunggu_validasi.append({"c": c, "jumlah": n})
     prestasi_menunggu = profil.prestasi_untuk_guru(user, AchievementStatus.MENUNGGU).count()
+    lomba = lomba_binaan(user)
     perlu = []
     for b in menunggu_validasi:
         perlu.append(
@@ -189,11 +193,124 @@ def ringkasan_guru(user) -> dict:
         "menunggu_validasi": sum(b["jumlah"] for b in menunggu_validasi),
         "prestasi_menunggu": prestasi_menunggu,
         "perlu_tindakan": perlu,
-        "pembina": kompetisi.kompetisi_dibina(user).exists(),
+        "lomba": lomba,
+        "lomba_tunggu": next((b for b in lomba if b["run"] and b["belum"]), None),
+        "lomba_belum_jalan": next((b for b in lomba if not b["run"]), None),
+        "periode": akademik.periode_aktif(),
+        "pembina": bool(lomba),
     }
 
 
+def lomba_binaan(user) -> list[dict]:
+    """Kompetisi yang dibina `user` beserta ringkasan run terbaru dan empat kandidat teratas."""
+    hasil = []
+    for c in kompetisi.kompetisi_dibina(user):
+        run = rekomendasi.run_terbaru(c)
+        baris = {"c": c, "run": run}
+        if run:
+            validasi = rekomendasi.hitung_validasi(run)
+            teratas = run.results.filter(rank__isnull=False).select_related("student__user").order_by("rank")
+            baris.update(
+                lolos=sum(validasi.values()),
+                diputuskan=sum(validasi.values()) - validasi["BELUM"],
+                belum=validasi["BELUM"],
+                teratas=[
+                    {"r": r, "komposisi": rekomendasi.komposisi_skor(r, r.details.all())}
+                    for r in teratas.prefetch_related("details")[:4]
+                ],
+            )
+        hasil.append(baris)
+    return hasil
+
+
 # ---------------- FR-32 Siswa ----------------
+def syarat_lomba(c: Competition, jenjang, nilai: dict, rubrik: dict, prestasi: dict) -> list[dict]:
+    """Syarat wajib `c` dan data milik siswa sendiri; tanpa putusan lolos atau tidak (BR-12, BR-26)."""
+    hasil = []
+    for r in c.requirements.all():
+        if r.req_type == RequirementType.GRADE_LEVEL:
+            teks, punya = f"Kelas {' atau '.join(r.grade_levels)}", jenjang
+        elif r.req_type == RequirementType.MIN_SUBJECT_SCORE:
+            teks, punya = (
+                f"Nilai {r.subject.name} minimal {kompetisi.polos(r.min_value)}",
+                nilai.get(r.subject.name),
+            )
+        elif r.req_type == RequirementType.MIN_COMPETENCY:
+            punya = rubrik.get(r.competency_id)
+            teks = f"{r.competency.name} minimal {kompetisi.polos(r.min_value)}"
+        else:
+            punya = prestasi.get(r.category_id, 0)
+            teks = f"Prestasi {r.category.name} minimal tingkat {kompetisi.polos(r.min_value)}"
+        hasil.append({"teks": teks, "punya": "belum ada" if punya is None else punya})
+    return hasil
+
+
+def lomba_dibuka(student, kelas, mapel, minat, rubrik) -> list[dict]:
+    """Kompetisi dibuka beserta syarat dan data siswa sendiri; yang paling diminati lebih dulu."""
+    nilai = {m["nama"]: _fmt(m["akhir"]) for m in mapel if m["lengkap"]}
+    prestasi: dict = {}
+    for a in profil.prestasi_terverifikasi(student):
+        prestasi[a.category_id] = max(prestasi.get(a.category_id, 0), a.level)
+    hari_ini = timezone.localdate()
+    hasil = []
+    for c in kompetisi.kompetisi_dibuka():
+        jenjang = kelas.grade_level if kelas else None
+        hasil.append(
+            {
+                "c": c,
+                "pembina": c.coach.user.full_name or c.coach.user.username,
+                "minat": minat[1].get(c.category_id) if minat else None,
+                "syarat": syarat_lomba(c, jenjang, nilai, rubrik, prestasi),
+                "lewat": bool(c.registration_end and c.registration_end < hari_ini),
+            }
+        )
+    return sorted(hasil, key=lambda b: (b["lewat"], -(b["minat"] or 0)))
+
+
+def agenda_siswa(student, lomba, hasil, minat, prestasi) -> list[dict]:
+    """Hingga tiga jadwal mendatang dan empat kabar terakhir, terbaru di atas; hanya data siswa sendiri."""
+    hari_ini = timezone.localdate()
+    nanti, lalu = [], []
+    for h in hasil:
+        lalu.append((timezone.localdate(h["diputuskan_pada"]), f"Hasil {h['kompetisi'].name} keluar"))
+        if h["dipilih"] and h["kompetisi"].event_start:
+            nanti.append((h["kompetisi"].event_start, f"{h['kompetisi'].name} dimulai"))
+    tutup: dict = {}
+    for b in lomba:
+        if b["c"].registration_end:
+            tutup.setdefault(b["c"].registration_end, []).append(b["c"].name)
+    for tgl, nama in tutup.items():
+        nanti.append((tgl, f"Pendaftaran {nama[0] if len(nama) == 1 else f'{len(nama)} lomba'} ditutup"))
+    nilai = (
+        Grade.objects.filter(
+            student=student, component__teaching_assignment__school_class__academic_year__is_active=True
+        )
+        .select_related("component__teaching_assignment__subject")
+        .order_by("-updated_at")[:3]
+    )
+    for g in nilai:
+        k = g.component
+        tgl = timezone.localdate(g.updated_at)
+        lalu.append((tgl, f"Nilai {k.name} {k.teaching_assignment.subject.name} masuk"))
+    if minat:
+        lalu.append((timezone.localdate(minat[2]), f"Minat diisi, versi {minat[0]}"))
+    for a in prestasi:
+        if a.verified_at:
+            kata = "terverifikasi" if a.status == AchievementStatus.TERVERIFIKASI else "ditolak"
+            lalu.append((timezone.localdate(a.verified_at), f"{a.name} {kata}"))
+    nanti = sorted(n for n in nanti if n[0] >= hari_ini)[:3]
+    lalu = sorted((x for x in lalu if x[0] <= hari_ini), reverse=True)[:4]
+    return [{"tgl": d, "teks": s, "nanti": True} for d, s in reversed(nanti)] + [
+        {"tgl": d, "teks": s, "nanti": False} for d, s in lalu
+    ]
+
+
+def kelas_aktif(student):
+    m = ClassMember.objects.filter(student=student, school_class__academic_year__is_active=True)
+    m = m.select_related("school_class").first()
+    return m.school_class if m else None
+
+
 def ringkasan_siswa_dashboard(student) -> dict:
     """Hanya data milik `student` (BR-12, NFR-03)."""
     data = penilaian.ringkasan_siswa(student)
@@ -207,17 +324,12 @@ def ringkasan_siswa_dashboard(student) -> dict:
     prestasi = list(profil.daftar_prestasi(student))
     menunggu = sum(1 for a in prestasi if a.status == AchievementStatus.MENUNGGU)
     rubrik = [(c.name, sc.rubric if sc else None) for c, sc in data["rubrik"]]
-    nilai_aktif = {
-        nama: float(v["aktif"].value)
-        for nama, v in data["mapel"].items()
-        if v.get("aktif") and v["aktif"].complete
-    }
     perlu = []
     if minat is None:
         perlu.append(
             {
                 "teks": "Isi kuesioner minat",
-                "detail": "Minat Anda belum dipertimbangkan dalam rekomendasi",
+                "detail": "Minatmu belum ikut dipertimbangkan dalam rekomendasi",
                 "url_nama": "profiles:interest-fill",
                 "aksi": "Isi",
             }
@@ -242,15 +354,28 @@ def ringkasan_siswa_dashboard(student) -> dict:
                 "aksi": "Lihat",
             }
         )
+    mapel = penilaian.kartu_mapel(student)
+    kelas = kelas_aktif(student)
+    hasil = rekomendasi.hasil_untuk_siswa(student)
+    rubrik_id = {c.pk: sc.rubric for c, sc in data["rubrik"] if sc}
+    lomba = lomba_dibuka(student, kelas, mapel, minat, rubrik_id)
+    hari_ini = timezone.localdate()
+    terpilih = [h for h in hasil if h["dipilih"]]
+    terpilih.sort(key=lambda h: h["kompetisi"].event_start or hari_ini)
     return {
-        "mapel": data["mapel"],
+        "mapel": mapel,
+        "mapel_lengkap": sum(1 for m in mapel if m["lengkap"]),
+        "kelas": kelas,
+        "lomba": lomba,
+        "agenda": agenda_siswa(student, lomba, hasil, minat, prestasi),
+        "terpilih": terpilih[0] if terpilih else None,
+        "prestasi_terverifikasi": sum(1 for a in prestasi if a.status == AchievementStatus.TERVERIFIKASI),
         "periode": data["aktif"],
-        "nilai_aktif": nilai_aktif,
         "rubrik": rubrik,
         "ada_rubrik": any(r is not None for _, r in rubrik),
         "minat": ringkasan_minat,
         "minat_versi": minat[0] if minat else None,
         "prestasi": prestasi,
-        "hasil": rekomendasi.hasil_untuk_siswa(student),
+        "hasil": hasil,
         "perlu_tindakan": perlu,
     }

@@ -35,6 +35,7 @@ def navigation(request):
             rows.append(
                 {
                     "label": label,
+                    "ikon": route,
                     "url": url,
                     "tag": tag,
                     "active": bool(route)

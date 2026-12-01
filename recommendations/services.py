@@ -297,6 +297,37 @@ def _kalimat_alasan(rec: Recommendation) -> list[str]:
     return alasan
 
 
+def peluang_naik(rec: Recommendation, details) -> list[dict]:
+    """Sumbangan kriteria yang disarankan naik: sekarang, bila mencapai ambang saran, dan maksimumnya."""
+    isi = [d for d in details if not d.is_missing]
+    total = sum((d.contribution or Decimal(0)) for d in isi)
+    bobot = sum((d.weight for d in isi), Decimal(0))
+    if rec.score is None or not bobot:
+        return []
+    ambang = Decimal(str(rec.run.snapshot_params["suggestion_threshold"]))
+    faktor = rec.score / total if total else Decimal(100) / bobot
+    teks = {s["criterion"]: s["text"] for s in rec.suggestions}
+    hasil = []
+    for d in sorted(isi, key=lambda d: d.criterion_code):
+        if d.criterion_code not in teks:
+            continue
+        maks = d.weight * faktor
+        kini, nanti = d.contribution * faktor, d.weight * ambang * faktor
+        hasil.append(
+            {
+                "kode": d.criterion_code.lower(),
+                "nama": engine.NAMA_KRITERIA[d.criterion_code],
+                "teks": teks[d.criterion_code],
+                "kini": f"{kini:.1f}".replace(".", ","),
+                "nanti": f"{nanti:.1f}".replace(".", ","),
+                "maks": f"{maks:.1f}".replace(".", ","),
+                "lebar_kini": f"{kini / maks * 100:.2f}",
+                "lebar_tambah": f"{(nanti - kini) / maks * 100:.2f}",
+            }
+        )
+    return hasil
+
+
 def hasil_untuk_siswa(student) -> list[dict]:
     """Hasil yang sudah divalidasi untuk `student`, satu per kompetisi (BR-26, TM-10).
 
@@ -306,7 +337,7 @@ def hasil_untuk_siswa(student) -> list[dict]:
     hasil, terlihat = [], set()
     recs = (
         Recommendation.objects.filter(student=student)
-        .select_related("run__competition")
+        .select_related("run__competition__coach__user")
         .order_by("-run__run_at", "-run_id")
     )
     for rec in recs:
@@ -317,12 +348,17 @@ def hasil_untuk_siswa(student) -> list[dict]:
         if k is None or k.decision == Decision.TINJAU_ULANG:
             continue
         terlihat.add(c.pk)
+        rincian = list(rec.details.all())
         hasil.append(
             {
                 "kompetisi": c,
                 "dipilih": k.decision == Decision.SETUJUI,
                 "skor": rec.score,
-                "komposisi": komposisi_skor(rec, rec.details.all()),
+                "komposisi": komposisi_skor(rec, rincian),
+                "naik": peluang_naik(rec, rincian),
+                "syarat": [s.get("label") or s["req_type"] for s in rec.run.snapshot_requirements],
+                "dihitung_pada": rec.run.run_at,
+                "pembina": c.coach.user.full_name or c.coach.user.username,
                 "kelengkapan": rec.completeness,
                 "alasan": _kalimat_alasan(rec),
                 "saran": [s["text"] for s in rec.suggestions],
@@ -330,3 +366,16 @@ def hasil_untuk_siswa(student) -> list[dict]:
             }
         )
     return hasil
+
+
+def kesiapan_data(student) -> dict:
+    """Kelengkapan data milik `student` saat hasilnya belum tersedia; bukan hasil run (BR-26)."""
+    mapel = penilaian.kartu_mapel(student)
+    minat = profil.minat_terbaru(student)
+    return {
+        "mapel_total": len(mapel),
+        "mapel_lengkap": sum(1 for m in mapel if m["lengkap"]),
+        "minat_versi": minat[0] if minat else None,
+        "prestasi": len(profil.prestasi_terverifikasi(student)),
+        "prestasi_menunggu": len(profil.prestasi_menunggu(student)),
+    }

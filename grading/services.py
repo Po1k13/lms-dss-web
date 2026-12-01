@@ -253,6 +253,43 @@ def ringkasan_siswa(student):
     return {"aktif": aktif, "lalu": sebelumnya, "mapel": dict(sorted(baris.items())), "rubrik": daftar_rubrik}
 
 
+def kartu_mapel(student) -> list[dict]:
+    """Mapel `student` pada periode aktif: guru, nilai tiap komponen, dan nilai akhir (BR-09, BR-12).
+
+    Urut nilai akhir tertinggi; mapel yang belum lengkap di belakang dan nilainya tidak dianggap nol.
+    """
+    penugasan = list(
+        TeachingAssignment.objects.filter(
+            school_class__academic_year__is_active=True, school_class__members__student=student
+        )
+        .select_related("subject", "teacher__user")
+        .prefetch_related("components")
+    )
+    skor = dict(
+        Grade.objects.filter(student=student, component__teaching_assignment__in=penugasan).values_list(
+            "component_id", "score"
+        )
+    )
+    hasil = []
+    for ta in penugasan:
+        komponen = list(ta.components.all())
+        lengkap = bool(komponen) and all(c.pk in skor for c in komponen)
+        akhir = sum(skor[c.pk] * c.weight for c in komponen) / Decimal(100) if lengkap else None
+        hasil.append(
+            {
+                "nama": ta.subject.name,
+                "guru": ta.teacher.user.full_name or ta.teacher.user.username,
+                "lengkap": lengkap,
+                "akhir": akhir,
+                "komponen": [
+                    {"nama": c.name, "nilai": fmt(skor[c.pk]).replace(".", ",") if c.pk in skor else "–"}
+                    for c in komponen
+                ],
+            }
+        )
+    return sorted(hasil, key=lambda m: (m["akhir"] is None, -(m["akhir"] or 0), m["nama"]))
+
+
 # ---------------- pengumpulan massal untuk SPK (FR-20..FR-22) ----------------
 def nilai_akhir_massal(tahun, student_ids, subject_ids) -> dict:
     """{(student_id, subject_id): nilai akhir | None} pada periode `tahun`; None = belum lengkap/belum ada.

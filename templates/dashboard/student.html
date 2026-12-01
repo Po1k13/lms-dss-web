@@ -1,52 +1,67 @@
 {% extends "base.html" %}
 {% block title %}Dashboard Siswa{% endblock %}
 {% block content %}
-{% url "profiles:interest-fill" as aksi_url %}{% if d.minat %}{% include "partials/spanduk.html" with judul="Dashboard Siswa" aksi="Perbarui minat" %}{% else %}{% include "partials/spanduk.html" with judul="Dashboard Siswa" aksi="Isi kuesioner minat" %}{% endif %}
-<div class="row g-3 mb-3">
-  <div class="col-12 col-xl-8">
-    <div class="card h-100"><div class="card-header">Hasil rekomendasi tervalidasi</div>
-      {% if d.hasil %}<ul class="todo-list">{% for h in d.hasil %}<li class="todo-item bertumpuk"><div class="flex-grow-1"><div class="fw-semibold">{{ h.kompetisi.name }}</div>
-        <div class="small text-muted">Divalidasi guru pembina, skor kecocokan berdasarkan kriteria {% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}</div><div class="my-2">{% include "partials/komposisi.html" with komposisi=h.komposisi %}</div>{% include "partials/kunci_kriteria.html" with komposisi=h.komposisi %}{% if h.saran %}<div class="small mt-2"><strong>Saran:</strong> {{ h.saran.0 }}</div>{% endif %}</div>
-        <div class="d-flex flex-column align-items-start align-items-sm-end gap-2">{% if h.dipilih %}<span class="badge-status badge-ok">Dipilih</span>{% else %}<span class="badge-status badge-neutral">Belum dipilih</span>{% endif %} <a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'recommendations:result-view' %}">Lihat alasan dan saran</a></div></li>{% endfor %}</ul>
-      {% else %}<div class="empty-state"><div class="title">Hasil belum tersedia</div><div>Hasil rekomendasi muncul setelah guru pembina memvalidasi.</div></div>{% endif %}</div>
+<section class="papan">
+  <div><h1>Halo, {{ user.full_name|default:user.username }}!</h1>
+    <p>{% if d.terpilih %}Kamu terpilih untuk <strong>{{ d.terpilih.kompetisi.name }}</strong>.{% if d.terpilih.kompetisi.event_start %} Lombanya {{ d.terpilih.kompetisi.event_start|date:"j F Y" }}.{% endif %} <a href="{% url 'recommendations:result-view' %}">Lihat alasannya</a>
+    {% elif d.hasil %}Hasil <strong>{{ d.hasil.0.kompetisi.name }}</strong> sudah keluar. <a href="{% url 'recommendations:result-view' %}">Lihat alasan dan saran</a>
+    {% elif not d.minat %}Mulai dari <a href="{% url 'profiles:interest-fill' %}">mengisi kuesioner minat</a> supaya lomba yang cocok lebih mudah ditemukan.
+    {% else %}Nilai, minat, dan prestasimu ada di halaman ini.{% endif %}</p></div>
+  <dl class="ringkas">
+    {% if d.kelas %}<div><dt>Kelas</dt><dd>{{ d.kelas.name }}</dd></div>{% endif %}
+    <div><dt>Nilai lengkap</dt><dd>{{ d.mapel_lengkap }} <small>dari {{ d.mapel|length }} mapel</small></dd></div>
+    <div><dt>Prestasi</dt><dd>{{ d.prestasi_terverifikasi }} <small>terverifikasi</small></dd></div>
+  </dl>
+</section>
+{% if d.perlu_tindakan %}<div class="mb-4">{% include "partials/perlu_tindakan.html" with items=d.perlu_tindakan %}</div>{% endif %}
+<div class="judul"><h2>Mapel kamu</h2>{% if d.periode %}<span class="text-muted">{{ d.periode }}</span>{% endif %}<a href="{% url 'grading:student-summary' %}">Nilai dan kompetensi</a></div>
+{% if d.mapel %}<ul class="mapel">{% for m in d.mapel %}
+  <li><div class="kepala">{% include "partials/kapur.html" with mapel=m.nama %}</div>
+    <div class="isi"><div><h3>{{ m.nama }}</h3><div class="guru">{{ m.guru }}</div></div>
+      <div class="akhir"><small>Nilai akhir</small>{% if m.lengkap %}{{ m.akhir|floatformat:1 }}{% else %}<span class="badge-status badge-warn">Belum lengkap</span>{% endif %}</div>
+      {% if m.komponen %}<dl class="komp">{% for k in m.komponen %}<div><dt>{{ k.nama }}</dt><dd>{{ k.nilai }}</dd></div>{% endfor %}</dl>{% endif %}</div></li>{% endfor %}</ul>
+{% else %}<div class="card mb-4"><div class="empty-state"><div class="title">Belum ada mapel</div><div>Kartu mapel muncul setelah kamu terdaftar di kelas pada periode aktif.</div></div></div>{% endif %}
+<div class="dua">
+  <div>
+    <section class="mb-4" aria-labelledby="j-hasil"><div class="judul"><h2 id="j-hasil">Hasil rekomendasi</h2></div>
+      <div class="card">{% if d.hasil %}<ul class="todo-list">{% for h in d.hasil %}<li class="todo-item bertumpuk"><div class="flex-grow-1"><div class="fw-semibold">{{ h.kompetisi.name }}</div>
+        <div class="small text-muted">Skor kecocokan {% if h.skor is not None %}{{ h.skor|floatformat:1 }}{% else %}–{% endif %}, sudah divalidasi guru pembina</div><div class="my-2">{% include "partials/komposisi.html" with komposisi=h.komposisi %}</div>{% include "partials/kunci_kriteria.html" with komposisi=h.komposisi %}</div>
+        <div class="d-flex flex-column align-items-start align-items-sm-end gap-2">{% if h.dipilih %}<span class="badge-status badge-ok">Dipilih</span>{% else %}<span class="badge-status badge-neutral">Belum dipilih</span>{% endif %} <a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'recommendations:result-view' %}">Lihat alasan</a></div></li>{% endfor %}</ul>
+      {% else %}<div class="empty-state ringkas"><div class="title">Hasil belum tersedia</div><div>Hasilmu muncul di sini setelah guru pembina memutuskan.</div></div>{% endif %}</div></section>
+    <section aria-labelledby="j-lomba"><div class="judul"><h2 id="j-lomba">Lomba yang sedang dibuka</h2></div>
+      {% if d.lomba %}<ul class="lomba">{% for b in d.lomba %}
+        <li><div class="tgl{% if b.lewat or not b.c.registration_end %} abu{% endif %}">{% if b.c.registration_end %}<b>{{ b.c.registration_end|date:"j" }}</b><span>{{ b.c.registration_end|date:"M" }}</span>{% else %}<span>Tanpa batas</span>{% endif %}</div>
+          <div><h3>{{ b.c.name }}</h3><p>{{ b.c.category.name }}, pembina {{ b.pembina }}. {% if b.minat %}Minatmu {{ b.minat }} dari 5.{% else %}Minatmu belum diisi.{% endif %}{% if b.lewat %} Pendaftaran sudah ditutup.{% endif %}</p>
+            {% if b.syarat %}<dl class="syarat">{% for s in b.syarat %}<div><dt>{{ s.teks }}</dt><dd>punyamu: <strong>{{ s.punya }}</strong></dd></div>{% endfor %}</dl>{% endif %}</div></li>{% endfor %}</ul>
+        <p class="text-muted small mt-2 mb-0">Tanggal di kiri adalah batas pendaftaran. Yang menentukan peserta tetap guru pembina.</p>
+      {% else %}<div class="card"><div class="empty-state ringkas"><div class="title">Belum ada lomba yang dibuka</div><div>Lomba baru muncul di sini saat pendaftarannya dibuka.</div></div></div>{% endif %}</section>
   </div>
-  <div class="col-12 col-xl-4">{% include "partials/perlu_tindakan.html" with items=d.perlu_tindakan %}</div>
-</div>
-<div class="row g-3">
-  <div class="col-12 col-xl-8">
-    <div class="row g-3 mb-3">
-      <div class="col-12"><div class="card h-100"><div class="card-header">Nilai akhir per mapel{% if d.periode %}, {{ d.periode }}{% endif %}</div>
-        {% if d.nilai_aktif %}<div class="card-body"><div class="chart-box" style="height:260px"><canvas id="nilai" role="img" aria-label="Grafik batang nilai akhir per mata pelajaran"></canvas></div></div>{% endif %}
-        <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Nilai akhir per mata pelajaran</caption>
-          <thead><tr><th scope="col">Mapel</th><th scope="col" class="text-end">Nilai akhir</th></tr></thead>
-          <tbody>{% for nama, v in d.mapel.items %}<tr><td>{{ nama }}</td><td class="text-end">{% if v.aktif %}{% if v.aktif.complete %}<strong>{{ v.aktif.label }}</strong>{% else %}<span class="badge-status badge-warn">Belum lengkap</span>{% endif %}{% else %}–{% endif %}</td></tr>
-            {% empty %}<tr><td colspan="2" class="text-muted">Belum ada nilai.</td></tr>{% endfor %}</tbody></table></div></div></div>
-      <div class="col-12"><div class="card h-100"><div class="card-header">Radar kompetensi (rubrik 1–4)</div>
-        {% if d.ada_rubrik %}<div class="card-body"><div class="chart-box" style="height:380px"><canvas id="radar" role="img" aria-label="Grafik radar rubrik 10 kompetensi"></canvas></div></div>
-        {% else %}<div class="empty-state"><div class="title">Belum ada penilaian kompetensi</div><div>Radar muncul setelah guru menilai kompetensi Anda.</div></div>{% endif %}
-        <details class="px-3 pb-3"><summary class="small">Tabel angka kompetensi</summary>
-          <table class="table table-sm mb-0"><caption class="visually-hidden">Rubrik 10 kompetensi</caption><thead><tr><th scope="col">Kompetensi</th><th scope="col" class="text-end">Rubrik</th></tr></thead>
-            <tbody>{% for nama, r in d.rubrik %}<tr><td>{{ nama }}</td><td class="text-end">{{ r|default_if_none:"–" }}</td></tr>{% endfor %}</tbody></table></details></div></div>
-    </div>
-  </div>
-  <div class="col-12 col-xl-4">
-    <div class="card"><div class="card-header">Ringkasan minat (skor 1–5){% if d.minat_versi %}, versi {{ d.minat_versi }}{% endif %}</div>
-      {% if d.minat %}<ul class="todo-list">{% for nama, skor in d.minat %}<li class="todo-item"><span>{{ nama }}</span><strong>{{ skor }}</strong></li>{% endfor %}</ul>
-      {% else %}<div class="empty-state"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minat Anda ikut dipertimbangkan.</div></div>{% endif %}</div>
-    <div class="card mt-3"><div class="card-header">Status prestasi</div>
-      {% if d.prestasi %}<ul class="todo-list">{% for a in d.prestasi %}<li class="todo-item"><div><div>{{ a.name }}</div><div class="small text-muted">Tingkat {{ a.level }}, tahun {{ a.year }}</div></div>
+  <aside>
+    <section class="mb-4" aria-labelledby="j-agenda"><div class="judul"><h2 id="j-agenda">Agenda dan kabar</h2></div>
+      <div class="card">{% if d.agenda %}<ul class="linimasa">{% for a in d.agenda %}<li{% if a.nanti %} class="nanti"{% endif %}><strong>{{ a.teks }}</strong><span>{{ a.tgl|date:"j F Y" }}</span></li>{% endfor %}</ul>
+      {% else %}<div class="empty-state ringkas"><div class="title">Belum ada kabar</div><div>Nilai baru, hasil verifikasi, dan jadwal lomba muncul di sini.</div></div>{% endif %}</div></section>
+    <section class="mb-4" aria-labelledby="j-prestasi"><div class="judul"><h2 id="j-prestasi">Prestasi</h2><a href="{% url 'profiles:achievement-create' %}">Ajukan</a></div>
+      <div class="card">{% if d.prestasi %}<ul class="todo-list">{% for a in d.prestasi %}<li class="todo-item"><div><div>{{ a.name }}</div><div class="small text-muted">Tingkat {{ a.level }}, tahun {{ a.year }}</div></div>
         {% if a.status == "TERVERIFIKASI" %}<span class="badge-status badge-ok">Terverifikasi</span>{% elif a.status == "DITOLAK" %}<span class="badge-status badge-danger">Ditolak</span>{% else %}<span class="badge-status badge-warn">Menunggu</span>{% endif %}</li>{% endfor %}</ul>
-      {% else %}<div class="empty-state"><div class="title">Belum ada prestasi</div><div>Ajukan prestasi beserta bukti agar dapat diverifikasi guru.</div></div>{% endif %}</div>
-  </div>
+      {% else %}<div class="empty-state ringkas"><div class="title">Belum ada prestasi</div><div>Pernah ikut lomba? Kirim beserta buktinya, nanti guru yang mengecek.</div></div>{% endif %}</div></section>
+  </aside>
+</div>
+<div class="dua mt-4">
+  <section aria-labelledby="j-radar"><div class="judul"><h2 id="j-radar">Kompetensi</h2><span class="text-muted">rubrik 1–4</span></div>
+    <div class="card">{% if d.ada_rubrik %}<div class="card-body"><div class="chart-box" style="height:380px"><canvas id="radar" role="img" aria-label="Grafik radar rubrik 10 kompetensi"></canvas></div></div>
+      {% else %}<div class="empty-state ringkas"><div class="title">Belum ada penilaian kompetensi</div><div>Radar muncul setelah guru menilai kompetensimu.</div></div>{% endif %}
+      <details class="px-4 pb-3"><summary class="small">Tabel angka kompetensi</summary>
+        <table class="table table-sm mb-0"><caption class="visually-hidden">Rubrik 10 kompetensi</caption><thead><tr><th scope="col">Kompetensi</th><th scope="col" class="text-end">Rubrik</th></tr></thead>
+          <tbody>{% for nama, r in d.rubrik %}<tr><td>{{ nama }}</td><td class="text-end">{{ r|default_if_none:"–" }}</td></tr>{% endfor %}</tbody></table></details></div></section>
+  <section aria-labelledby="j-minat"><div class="judul"><h2 id="j-minat">Minat</h2>{% if d.minat_versi %}<span class="text-muted">versi {{ d.minat_versi }}</span>{% endif %}<a href="{% url 'profiles:interest-fill' %}">{% if d.minat %}Perbarui{% else %}Isi{% endif %}</a></div>
+    <div class="card">{% if d.minat %}<ul class="minat">{% for nama, skor in d.minat %}<li><span>{{ nama }}</span><span class="titik" role="img" aria-label="{{ skor }} dari 5">{% for n in "12345" %}<i{% if forloop.counter <= skor %} class="isi-titik"{% endif %}></i>{% endfor %}</span></li>{% endfor %}</ul>
+    {% else %}<div class="empty-state ringkas"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minatmu ikut dipertimbangkan.</div></div>{% endif %}</div></section>
 </div>
 {% endblock %}
 {% block extra_js %}{{ grafik|json_script:"grafik-data" }}
 <script>
   var g = JSON.parse(document.getElementById("grafik-data").textContent);
-  var n = document.getElementById("nilai");
-  if (n) new Chart(n, { type: "bar", data: { labels: g.nilai.labels, datasets: [{ label: "Nilai akhir", data: g.nilai.data, backgroundColor: LMS.colors.blue, borderRadius: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 }, x: { grid: { display: false } } } } });
   var r = document.getElementById("radar");
-  if (r) new Chart(r, { type: "radar", data: { labels: g.radar.labels.map(function (s) { var k = s.split(" "), m = Math.ceil(k.length / 2); return k.length > 2 ? [k.slice(0, m).join(" "), k.slice(m).join(" ")] : s; }), datasets: [{ label: "Rubrik", data: g.radar.data, backgroundColor: "rgba(15,123,87,.18)", borderColor: LMS.colors.blue, pointBackgroundColor: LMS.colors.blue }] },
-    options: { responsive: true, maintainAspectRatio: false, spanGaps: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 4, ticks: { stepSize: 1 }, pointLabels: { font: { size: 12 } } } } } });
+  if (r) new Chart(r, { type: "radar", data: { labels: g.radar.labels.map(function (s) { return LMS.baris(s, LMS.sempit() ? 11 : 16); }), datasets: [{ label: "Rubrik", data: g.radar.data, backgroundColor: "rgba(15,123,87,.18)", borderColor: LMS.colors.blue, pointBackgroundColor: LMS.colors.blue }] },
+    options: { responsive: true, maintainAspectRatio: false, spanGaps: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 4, ticks: { stepSize: 1 }, pointLabels: { font: { size: LMS.sempit() ? 10 : 12 } } } } } });
 </script>{% endblock %}

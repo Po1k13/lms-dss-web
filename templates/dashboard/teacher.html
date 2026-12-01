@@ -1,33 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Dashboard Guru{% endblock %}
 {% block content %}
-{% if d.pembina %}{% url "recommendations:run-create" as tujuan %}{% endif %}{% include "partials/spanduk.html" with judul="Dashboard Guru" aksi="Jalankan rekomendasi" aksi_url=tujuan %}
-{% if not d.kelas %}
-<div class="card"><div class="empty-state"><div class="title">Belum ada kelas yang diampu</div><div>Hubungi Admin untuk penugasan guru pengampu pada kelas dan mata pelajaran.</div></div></div>
-{% else %}
-<div class="dash-grid">
-  <div class="dash-todo">{% include "partials/perlu_tindakan.html" with items=d.perlu_tindakan %}</div>
-  <div class="dash-utama">
-<dl class="angka">
-  <div><dt>Kelas diampu</dt><dd class="nilai" id="stat-kelas">{{ d.kelas|length }}</dd><dd class="ket">{% for k in d.kelas %}{{ k.name }}{% if not forloop.last %}, {% endif %}{% endfor %} (periode aktif)</dd></div>
-  <div><dt>Jumlah siswa</dt><dd class="nilai" id="stat-siswa">{{ d.jumlah_siswa }}</dd><dd class="ket">di kelas yang diampu</dd></div>
-  <div><dt>Rekomendasi menunggu validasi</dt><dd class="nilai" id="stat-validasi">{{ d.menunggu_validasi }}</dd><dd class="ket">{% if d.pembina %}<a href="{% url 'recommendations:candidate-list' %}">Tinjau kandidat</a>{% else %}hanya untuk guru pembina{% endif %}</dd></div>
-  <div><dt>Prestasi menunggu verifikasi</dt><dd class="nilai" id="stat-prestasi">{{ d.prestasi_menunggu }}</dd><dd class="ket"><a href="{% url 'profiles:achievement-verify' %}">Verifikasi sekarang</a></dd></div>
-</dl>
-<div class="card"><div class="card-header d-flex flex-wrap align-items-center gap-2 justify-content-between"><span>Rata-rata kompetensi kelas (rubrik 1–4, diurutkan dari tertinggi)</span>
-      <div><label for="kelas-pilih" class="visually-hidden">Pilih kelas</label><select class="form-select form-select-sm" id="kelas-pilih">{% for k in d.kelas %}<option>{{ k.name }}</option>{% endfor %}</select></div></div>
-      <div class="card-body"><div class="chart-box" style="height:340px"><canvas id="kompetensi" role="img" aria-label="Grafik batang rata-rata rubrik tiap kompetensi untuk kelas terpilih"></canvas></div>
-        <p class="small text-muted mb-0 mt-2" id="kompetensi-kosong" hidden>Belum ada penilaian kompetensi untuk kelas ini.</p></div></div>
+<section class="papan">
+  <div><h1>Halo, {{ user.full_name|default:user.username }}</h1>
+    <p>{% if d.lomba_tunggu %}Ada {{ d.lomba_tunggu.belum }} kandidat {{ d.lomba_tunggu.c.name }} yang menunggu keputusan Anda.{% if d.lomba_tunggu.c.registration_end %} Batas pendaftarannya {{ d.lomba_tunggu.c.registration_end|date:"j F Y" }}.{% endif %}
+    {% elif d.lomba_belum_jalan %}Rekomendasi {{ d.lomba_belum_jalan.c.name }} belum dijalankan.
+    {% elif d.perlu_tindakan %}Ada {{ d.perlu_tindakan|length }} hal yang perlu ditindaklanjuti.
+    {% elif d.kelas %}Semua pekerjaan sudah beres.{% else %}Hubungi Admin untuk penugasan kelas.{% endif %}</p></div>
+  {% if d.kelas %}<dl class="ringkas">
+    <div><dt>Kelas</dt><dd id="stat-kelas">{{ d.kelas|length }}</dd></div>
+    <div><dt>Siswa</dt><dd id="stat-siswa">{{ d.jumlah_siswa }}</dd></div>
+    <div><dt>Menunggu validasi</dt><dd id="stat-validasi">{{ d.menunggu_validasi }}</dd></div>
+    <div><dt>Prestasi menunggu</dt><dd id="stat-prestasi">{{ d.prestasi_menunggu }}</dd></div>
+  </dl>{% endif %}
+</section>
+<div class="judul"><h2>Kelas saya</h2>{% if d.periode %}<span class="text-muted">{{ d.periode }}</span>{% endif %}</div>
+{% if not d.kelas %}<div class="card mb-4"><div class="empty-state"><div class="title">Belum ada kelas yang diampu</div><div>Hubungi Admin untuk penugasan guru pengampu pada kelas dan mata pelajaran.</div></div></div>
+{% else %}<ul class="kelas mb-2">{% for r in d.rata_nilai %}
+  <li><div class="kepala"><b>{{ r.kelas }}</b>{% include "partials/kapur.html" with mapel=r.mapel %}</div>
+    <div class="isi"><div class="baris"><div><h3>{{ r.mapel }}</h3><div class="guru">{{ r.total }} siswa</div></div><div class="akhir text-end"><small>Rata-rata</small><span>{{ r.rata_teks }}</span></div></div>
+      <div><div class="d-flex justify-content-between small mb-1"><span>Nilai lengkap</span><strong>{{ r.lengkap }}/{{ r.total }}</strong></div><div class="batang"><i style="width:{{ r.persen }}%"></i></div></div>
+      <div class="aksi2"><a class="btn btn-primary btn-sm" href="{% url 'grading:grade-input' %}?ta={{ r.ta }}">Isi nilai</a><a class="btn btn-outline-primary btn-sm" href="{% url 'grading:competency-assess' %}?kelas={{ r.kelas_id }}">Kompetensi</a><a class="btn btn-outline-primary btn-sm" href="{% url 'grading:final-view' %}?ta={{ r.ta }}">Rekap</a></div></div></li>{% endfor %}</ul>
+<p class="text-muted small mb-4">Nilai akhir berstatus "belum lengkap" tidak ikut rata-rata dan tidak dianggap nol.</p>{% endif %}
+<div class="dua">
+  <div>
+    {% if d.lomba %}<section class="mb-4" aria-labelledby="j-binaan"><div class="judul"><h2 id="j-binaan">Lomba yang dibina</h2></div>
+      {% for b in d.lomba %}<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-start gap-3"><span>{{ b.c.name }}</span><span class="badge-status {% if b.c.status == "DIBUKA" %}badge-ok{% else %}badge-neutral{% endif %}">{{ b.c.get_status_display }}</span></div>
+        {% if b.run %}<dl class="alur"><div><dt>Siswa diperiksa</dt><dd>{{ b.run.candidate_count }}</dd></div><div><dt>Berperingkat</dt><dd>{{ b.lolos }}</dd></div><div><dt>Sudah diputuskan</dt><dd>{{ b.diputuskan }}</dd></div></dl>
+          {% if b.teratas %}<div class="jarak-kunci">{% include "partials/kunci_kriteria.html" %}</div><ol class="tiga">{% for t in b.teratas %}<li><span class="n">{{ t.r.rank }}</span><a href="{% url 'recommendations:candidate-detail' t.r.pk %}">{{ t.r.student }}</a>{% include "partials/komposisi.html" with komposisi=t.komposisi %}<b class="s">{{ t.r.score|floatformat:1 }}</b></li>{% endfor %}</ol>{% else %}<p class="kaki mb-0">Belum ada siswa yang memenuhi syarat pada run terakhir.</p>{% endif %}
+          <div class="kaki"><a class="btn btn-primary" href="{% url 'recommendations:candidate-list' %}?kompetisi={{ b.c.pk }}">Lihat semua kandidat</a></div>
+        {% else %}<div class="empty-state ringkas"><div class="title">Rekomendasi belum dijalankan</div><div>Jalankan untuk melihat siapa yang paling cocok beserta alasannya.</div><a class="btn btn-primary mt-3" href="{% url 'recommendations:run-create' %}">Jalankan rekomendasi</a></div>{% endif %}</div>{% endfor %}</section>{% endif %}
+    {% if d.kelas %}<section aria-labelledby="j-komp"><div class="judul"><h2 id="j-komp">Kompetensi kelas</h2><span class="text-muted">rata-rata rubrik 1–4</span><div class="ms-auto"><label for="kelas-pilih" class="visually-hidden">Pilih kelas</label><select class="form-select form-select-sm" id="kelas-pilih">{% for k in d.kelas %}<option>{{ k.name }}</option>{% endfor %}</select></div></div>
+      <div class="card"><div class="card-body"><div class="chart-box" style="height:340px"><canvas id="kompetensi" role="img" aria-label="Grafik batang rata-rata rubrik tiap kompetensi untuk kelas terpilih"></canvas></div>
+        <p class="small text-muted mb-0 mt-2" id="kompetensi-kosong" hidden>Belum ada penilaian kompetensi untuk kelas ini.</p></div></div></section>{% endif %}
   </div>
-  <div class="dash-ekstra">
-    <div class="card"><div class="card-header">Rata-rata nilai akhir per kelas dan mapel</div>
-      <div class="table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Rata-rata nilai akhir per kelas dan mata pelajaran beserta kelengkapan data</caption>
-        <thead><tr><th scope="col">Kelas</th><th scope="col">Mapel</th><th scope="col" class="text-end">Rata-rata</th><th scope="col" class="text-end">Kelengkapan data</th></tr></thead>
-        <tbody>{% for r in d.rata_nilai %}<tr><td>{{ r.kelas }}</td><td>{{ r.mapel }}</td><td class="text-end">{{ r.rata_teks }}</td><td class="text-end">{{ r.lengkap }}/{{ r.total }}</td></tr>{% endfor %}</tbody></table></div>
-      <div class="card-body pt-2"><small class="text-muted">Nilai akhir berstatus "belum lengkap" tidak ikut dihitung dan tidak dianggap nol.</small></div></div>
-  </div>
+  <aside class="dulu">{% include "partials/perlu_tindakan.html" with items=d.perlu_tindakan %}</aside>
 </div>
-{% endif %}
 {% endblock %}
 {% block extra_js %}{% if d.kelas %}{{ grafik|json_script:"grafik-data" }}
 <script>

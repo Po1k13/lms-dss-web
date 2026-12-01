@@ -78,7 +78,6 @@ def student_view(request):
     data = services.ringkasan_siswa_dashboard(student)
     _tambah_url(data["perlu_tindakan"])
     grafik = {
-        "nilai": {"labels": list(data["nilai_aktif"]), "data": list(data["nilai_aktif"].values())},
         "radar": {
             "labels": [n for n, r in data["rubrik"]],
             "data": [r for _, r in data["rubrik"]],  # None = belum dinilai (celah di radar, bukan nol)

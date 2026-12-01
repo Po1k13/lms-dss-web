@@ -5,10 +5,10 @@
 {% if terbaru %}
 <div class="alert alert-info" role="note">Versi terakhir: <strong>versi {{ terbaru.0 }}</strong>, diisi {{ terbaru.2|date:"d M Y" }}. Menyimpan akan membuat <strong>versi {{ terbaru.0|add:1 }}</strong>; versi lama tetap tersimpan dan versi terbaru dipakai rekomendasi.</div>
 {% else %}
-<div class="card mb-3"><div class="empty-state"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minat Anda ikut dipertimbangkan.</div></div></div>
+<div class="card mb-3"><div class="empty-state"><div class="title">Kuesioner belum diisi</div><div>Isi kuesioner minat agar minatmu ikut dipertimbangkan.</div></div></div>
 {% endif %}
 <div class="card"><div class="card-body">
-  <p class="mb-2">Seberapa besar minat Anda pada tiap bidang? <span class="text-muted">1 sangat rendah, 5 sangat tinggi. Semua kategori wajib diisi.</span></p>
+  <p class="mb-2">Seberapa besar minatmu pada tiap bidang? <span class="text-muted">1 sangat rendah, 5 sangat tinggi. Semua kategori wajib diisi.</span></p>
   {% if galat_umum %}<div class="alert alert-danger" role="alert">{{ galat_umum }}</div>{% endif %}
   <form method="post" novalidate>{% csrf_token %}
     <div class="table-responsive"><table class="table align-middle"><caption class="visually-hidden">Kuesioner minat 9 kategori skala 1 sampai 5</caption>

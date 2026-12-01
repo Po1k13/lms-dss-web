@@ -8,6 +8,8 @@ Demo: https://lmss.pythonanywhere.com (kata sandi diberikan tim).
 
 ![Halaman depan](docs/tampilan/halaman-depan.png)
 
+![Dashboard siswa](docs/tampilan/dashboard-siswa.png)
+
 ![Dashboard guru](docs/tampilan/dashboard-guru.png)
 
 | Peringkat kandidat | Hasil untuk siswa |
@@ -21,7 +23,7 @@ Demo: https://lmss.pythonanywhere.com (kata sandi diberikan tim).
 | Admin | kelola pengguna, data akademik, kompetisi, syarat dan bobot; dashboard; audit log |
 | Guru | komponen dan input nilai, penilaian kompetensi, verifikasi prestasi |
 | Guru pembina | jalankan rekomendasi, tinjau alasan, setujui atau tolak kandidat |
-| Siswa | lihat nilai dan kompetensi, isi minat, ajukan prestasi, lihat hasil rekomendasi |
+| Siswa | lihat nilai dan kompetensi, isi minat, ajukan prestasi, lihat lomba yang dibuka, agenda, dan hasil rekomendasi |
 
 Cara kerja rekomendasi: (1) filter syarat wajib, (2) skor SAW dari nilai mapel, kompetensi, minat, dan prestasi terverifikasi. Data kosong tidak dianggap nol; kandidat dengan kelengkapan di bawah 70% tidak diperingkat.
 

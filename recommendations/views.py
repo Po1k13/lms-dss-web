@@ -274,4 +274,6 @@ def result_view(request, student_id=None):
     student = getattr(request.user, "student", None)
     if student is None or (student_id is not None and student_id != student.pk):
         raise PermissionDenied
-    return render(request, "recommendations/result_view.html", {"hasil": services.hasil_untuk_siswa(student)})
+    hasil = services.hasil_untuk_siswa(student)
+    siap = None if hasil else services.kesiapan_data(student)
+    return render(request, "recommendations/result_view.html", {"hasil": hasil, "siap": siap})
