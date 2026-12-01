@@ -129,7 +129,7 @@ def main() -> None:
         print("DEMO_MODE=False: penanda data sintetis disembunyikan.")
 
     run(str(py), "manage.py", "migrate", "--noinput")
-    run(str(py), "manage.py", "collectstatic", "--noinput")
+    run(str(py), "manage.py", "collectstatic", "--noinput", "--clear")
     run(str(py), "manage.py", "seed_demo", "--seed", "42")
 
     wsgi = berkas_wsgi(host)
